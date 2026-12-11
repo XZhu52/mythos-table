@@ -1,0 +1,21 @@
+<%# locals: (scene:) %>
+<div class="card" data-controller="clue-assistant"
+  data-clue-assistant-url-value="<%= scene_clue_suggestions_path(scene) %>"
+  data-clue-assistant-create-url-value="<%= scene_clues_path(scene) %>">
+  <details>
+    <summary class="cursor-pointer muted">Clue assistant (AI, optional)</summary>
+    <div class="mt-4">
+      <p class="text-sm muted">Paste the part of your scenario that describes this location. The assistant suggests a read-aloud description and clues with map positions. Nothing is added until you click.</p>
+      <p class="text-sm" data-clue-assistant-target="setup" hidden>
+        Uses your own OpenAI, Claude, or Gemini key. <%= link_to "Add a key in AI settings →", ai_settings_path %>
+      </p>
+      <div class="form-group">
+        <label for="assistant_text">Scenario text</label>
+        <textarea id="assistant_text" class="form-control" rows="6" maxlength="12000" data-clue-assistant-target="text" placeholder="The tea house is narrow and dim…"></textarea>
+      </div>
+      <button type="button" class="btn btn-primary" data-clue-assistant-target="button" data-action="clue-assistant#suggest">Suggest clues</button>
+      <p class="text-sm mt-3" data-clue-assistant-target="status" hidden></p>
+      <div class="suggestions" data-clue-assistant-target="results"></div>
+    </div>
+  </details>
+</div>

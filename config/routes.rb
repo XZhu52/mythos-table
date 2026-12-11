@@ -39,4 +39,9 @@ Rails.application.routes.draw do
   resources :tokens
   resources :messages
   resources :dice_rolls
+
+  # AI clue assistant (bring your own API key)
+  get "ai_settings" => "ai#settings", as: :ai_settings
+  post "ai/test" => "ai#test", as: :ai_test
+  post "scenes/:scene_id/clue_suggestions" => "ai#clue_suggestions", as: :scene_clue_suggestions
 end
