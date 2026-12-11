@@ -10,7 +10,7 @@ Turbo broadcasts, ActionPolicy, and pull requests with CI.
 
 ## Try it
 
-After `rake sample_data`, every account's password is `password`:
+After `rake sample_data`, every account's password is `appdev`:
 
 | Account | Plays |
 |---|---|
