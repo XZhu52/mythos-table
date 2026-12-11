@@ -18,6 +18,7 @@ gem "active_link_to"                  # Highlight current page links
 gem "dotenv"                          # Load environment variables from .env
 gem "devise"                          # User authentication (sign up, sign in, etc.)
 gem "cloudinary"                      # Cloud image storage and CDN
+gem "anthropic", "~> 2.14"            # Claude API (the optional clue assistant)
 gem "http"                            # Simple HTTP client for APIs
 gem "rollbar"                         # Error tracking in production
 gem "rack-attack"                     # Per-IP rate limiting and scanner blocklist (config/initializers/rack_attack.rb)

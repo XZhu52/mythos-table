@@ -2,6 +2,7 @@
 
 pin "application"
 pin "csrf"
+pin "ai_settings_store"
 pin "live_table"
 pin "character_cards"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
