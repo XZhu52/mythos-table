@@ -17,6 +17,7 @@ gem "tzinfo-data", platforms: %i[windows jruby] # Timezone data for Windows/JRub
 gem "active_link_to"                  # Highlight current page links
 gem "dotenv"                          # Load environment variables from .env
 gem "devise"                          # User authentication (sign up, sign in, etc.)
+gem "action_policy"                   # Authorization policies
 gem "cloudinary"                      # Cloud image storage and CDN
 gem "anthropic", "~> 2.14"            # Claude API (the optional clue assistant)
 gem "http"                            # Simple HTTP client for APIs
