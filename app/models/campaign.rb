@@ -39,6 +39,10 @@ class Campaign < ApplicationRecord
   has_many :players, through: :members, source: :user
   has_many :clues, through: :scenes
 
+  # Every open page of this campaign re-renders itself (with morphing) when the campaign
+  # or anything at its table changes, so each person still sees only what they may see.
+  broadcasts_refreshes
+
   validates :title, presence: true, length: { maximum: 80 }
   validates :invite_code, presence: true, uniqueness: { case_sensitive: false }
   validate :current_scene_belongs_to_this_campaign

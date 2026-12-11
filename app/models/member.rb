@@ -55,6 +55,8 @@ class Member < ApplicationRecord
   has_many :messages, dependent: :nullify
   has_many :tokens, dependent: :destroy
 
+  broadcasts_refreshes_to :campaign
+
   validates :character_name, presence: true, length: { maximum: 60 }
   validates :user_id, uniqueness: { scope: :campaign_id, message: "already has a seat in this campaign" }
   validate :keeper_role_matches_campaign_keeper
