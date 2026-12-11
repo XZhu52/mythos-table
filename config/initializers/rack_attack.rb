@@ -34,8 +34,8 @@ if Object.const_defined?("Rack::Attack")
       period = match_data.fetch(:period, 60).to_i
       epoch_time = match_data.fetch(:epoch_time, Time.now.to_i).to_i
       retry_after = period - (epoch_time % period)
-      [429, { "content-type" => "text/plain; charset=utf-8", "retry-after" => retry_after.to_s },
-       ["Rate limit exceeded. Try again in #{retry_after} seconds.\n"]]
+      [ 429, { "content-type" => "text/plain; charset=utf-8", "retry-after" => retry_after.to_s },
+       [ "Rate limit exceeded. Try again in #{retry_after} seconds.\n" ] ]
     end
   end
 

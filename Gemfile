@@ -16,6 +16,8 @@ gem "thruster", require: false        # HTTP caching/compression for Puma
 gem "tzinfo-data", platforms: %i[windows jruby] # Timezone data for Windows/JRuby
 gem "active_link_to"                  # Highlight current page links
 gem "dotenv"                          # Load environment variables from .env
+gem "devise"                          # User authentication (sign up, sign in, etc.)
+gem "cloudinary"                      # Cloud image storage and CDN
 gem "http"                            # Simple HTTP client for APIs
 gem "rollbar"                         # Error tracking in production
 gem "rack-attack"                     # Per-IP rate limiting and scanner blocklist (config/initializers/rack_attack.rb)
