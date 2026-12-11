@@ -48,8 +48,7 @@ class Member < ApplicationRecord
   belongs_to :campaign
   belongs_to :user
 
-  has_one_attached :avatar
-  validates_image_upload :avatar
+  has_image_upload :avatar
 
   has_many :clue_reveals, dependent: :destroy
   has_many :revealed_clues, through: :clue_reveals, source: :clue
@@ -110,9 +109,9 @@ class Member < ApplicationRecord
   # Keeper: every clue (with who has seen it). Investigator: their reveals, newest first.
   def clue_panel
     if keeper?
-      campaign.clues.includes(:scene, clue_reveals: :member).order(:created_at)
+      campaign.clues.includes(:scene, { clue_reveals: :member }, { image_upload_attachment: :blob }).order(:created_at)
     else
-      clue_reveals.includes(clue: :scene).order(created_at: :desc)
+      clue_reveals.includes(clue: [ :scene, { image_upload_attachment: :blob } ]).order(created_at: :desc)
     end
   end
 

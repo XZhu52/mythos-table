@@ -1,117 +1,55 @@
 <%= form_with(model: member) do |form| %>
-  <% if member.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(member.errors.count, "error") %> prohibited this member from being saved:</h2>
+  <%= render "shared/errors", record: member %>
 
-      <ul>
-        <% member.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
+  <div class="flex items-center gap-4 mb-4">
+    <%= avatar_for(member, "xl") %>
+    <div class="grow">
+      <div class="form-group">
+        <%= form.label :avatar, "Portrait" %>
+        <%= form.file_field :avatar, class: "form-control", accept: ImageUpload::ALLOWED_TYPES.join(",") %>
+      </div>
+      <% if member.avatar.attached? %>
+        <div class="form-check">
+          <%= form.check_box :remove_avatar, class: "form-check-input" %>
+          <%= form.label :remove_avatar, "Remove portrait", class: "form-check-label" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <% if member.investigator? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="form-group">
+        <%= form.label :character_name, "Name" %>
+        <%= form.text_field :character_name, class: "form-control", required: true %>
+      </div>
+      <div class="form-group">
+        <%= form.label :occupation %>
+        <%= form.text_field :occupation, class: "form-control", placeholder: "Antiquarian" %>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4">
+      <% { san: "SAN", hp: "HP", hp_max: "Max HP", mp: "MP", luck: "Luck", age: "Age" }.each do |field, label| %>
+        <div class="form-group">
+          <%= form.label field, label %>
+          <%= form.number_field field, class: "form-control", min: 0, max: field == :age ? 150 : 99 %>
+        </div>
+      <% end %>
+      <% Member::CHARACTERISTICS.each do |field, label| %>
+        <div class="form-group">
+          <%= form.label field, label %>
+          <%= form.number_field field, class: "form-control", min: 1, max: 200 %>
+        </div>
+      <% end %>
+    </div>
+    <p class="form-text">Leave HP, MP, or SAN blank and they're worked out from CON, SIZ, and POW.</p>
+
+    <div class="form-group">
+      <%= form.label :bio, "Background" %>
+      <%= form.textarea :bio, class: "form-control", rows: 4, maxlength: 4000, placeholder: "Who are they? What do they want? What do they fear?" %>
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :campaign_id, style: "display: block" %>
-    <%= form.text_field :campaign_id %>
-  </div>
-
-  <div>
-    <%= form.label :user_id, style: "display: block" %>
-    <%= form.text_field :user_id %>
-  </div>
-
-  <div>
-    <%= form.label :character_name, style: "display: block" %>
-    <%= form.text_field :character_name %>
-  </div>
-
-  <div>
-    <%= form.label :role, style: "display: block" %>
-    <%= form.text_field :role %>
-  </div>
-
-  <div>
-    <%= form.label :occupation, style: "display: block" %>
-    <%= form.text_field :occupation %>
-  </div>
-
-  <div>
-    <%= form.label :age, style: "display: block" %>
-    <%= form.number_field :age %>
-  </div>
-
-  <div>
-    <%= form.label :bio, style: "display: block" %>
-    <%= form.textarea :bio %>
-  </div>
-
-  <div>
-    <%= form.label :san, style: "display: block" %>
-    <%= form.number_field :san %>
-  </div>
-
-  <div>
-    <%= form.label :hp, style: "display: block" %>
-    <%= form.number_field :hp %>
-  </div>
-
-  <div>
-    <%= form.label :hp_max, style: "display: block" %>
-    <%= form.number_field :hp_max %>
-  </div>
-
-  <div>
-    <%= form.label :mp, style: "display: block" %>
-    <%= form.number_field :mp %>
-  </div>
-
-  <div>
-    <%= form.label :luck, style: "display: block" %>
-    <%= form.number_field :luck %>
-  </div>
-
-  <div>
-    <%= form.label :str, style: "display: block" %>
-    <%= form.number_field :str %>
-  </div>
-
-  <div>
-    <%= form.label :con, style: "display: block" %>
-    <%= form.number_field :con %>
-  </div>
-
-  <div>
-    <%= form.label :siz, style: "display: block" %>
-    <%= form.number_field :siz %>
-  </div>
-
-  <div>
-    <%= form.label :dex, style: "display: block" %>
-    <%= form.number_field :dex %>
-  </div>
-
-  <div>
-    <%= form.label :app, style: "display: block" %>
-    <%= form.number_field :app %>
-  </div>
-
-  <div>
-    <%= form.label :int, style: "display: block" %>
-    <%= form.number_field :int %>
-  </div>
-
-  <div>
-    <%= form.label :pow, style: "display: block" %>
-    <%= form.number_field :pow %>
-  </div>
-
-  <div>
-    <%= form.label :edu, style: "display: block" %>
-    <%= form.number_field :edu %>
-  </div>
-
-  <div>
-    <%= form.submit %>
-  </div>
+  <%= form.submit member.investigator? ? "Save character" : "Save portrait", class: "btn btn-primary" %>
 <% end %>

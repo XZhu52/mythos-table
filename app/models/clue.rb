@@ -26,8 +26,7 @@ class Clue < ApplicationRecord
   belongs_to :scene
 
   # A handout image can be an uploaded file or a link (image_url). The upload wins if both exist.
-  has_one_attached :image_upload
-  validates_image_upload :image_upload
+  has_image_upload :image_upload
 
   has_many :clue_reveals, dependent: :destroy
   has_many :revealed_to_members, through: :clue_reveals, source: :member

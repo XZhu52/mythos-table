@@ -1,11 +1,12 @@
 <% content_for :title, "New scene" %>
 
-<h1>New scene</h1>
+<div class="breadcrumb">
+  <%= link_to "My campaigns", campaigns_path %> / <%= link_to @campaign.title, @campaign %> / New scene
+</div>
 
-<%= render "form", scene: @scene %>
-
-<br>
-
-<div>
-  <%= link_to "Back to scenes", scenes_path %>
+<div class="container-half">
+  <div class="card">
+    <h1>Add a scene</h1>
+    <%= render "form", scene: @scene %>
+  </div>
 </div>

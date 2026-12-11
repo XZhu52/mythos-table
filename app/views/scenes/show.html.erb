@@ -1,10 +1,76 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, "#{@scene.title} · #{@campaign.title}" %>
 
-<%= render @scene %>
+<div class="breadcrumb">
+  <%= link_to "My campaigns", campaigns_path %> / <%= link_to @campaign.title, @campaign %> / <%= @scene.title %>
+</div>
 
-<div>
-  <%= link_to "Edit this scene", edit_scene_path(@scene) %> |
-  <%= link_to "Back to scenes", scenes_path %>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-4">
+  <div>
+    <div class="eyebrow">Scene</div>
+    <h1 class="mb-2"><%= @scene.title %></h1>
+    <div class="flex flex-wrap gap-2">
+      <% if @scene.current? %>
+        <span class="badge current">Current scene</span>
+      <% end %>
+      <% if @seat.investigator? %>
+        <span class="badge text-bg-secondary">You play <%= @seat.character_name %></span>
+      <% end %>
+    </div>
+  </div>
 
-  <%= button_to "Destroy this scene", @scene, method: :delete %>
+  <% if @seat.keeper? %>
+    <div class="flex flex-wrap gap-2">
+      <%= link_to "Edit scene", edit_scene_path(@scene), class: "btn btn-outline-secondary" %>
+      <% unless @scene.current? %>
+        <%= button_to "Move the table here", make_current_scene_path(@scene), method: :patch, class: "btn btn-primary" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<%= render "scenes/tabs", scenes: @scenes, scene: @scene %>
+
+<div data-controller="scene-map"
+  data-scene-map-editable-value="<%= @seat.keeper? %>"
+  data-scene-map-selected-value="<%= @selected_clue_id %>">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <section class="lg:col-span-2 flex flex-col gap-6">
+      <div class="card map-card">
+        <%= render "scenes/map", scene: @scene, clues: @clues, seat: @seat %>
+
+        <p class="text-sm faint map-hint">
+          <% if @seat.keeper? %>
+            Click anywhere on the map to place a new clue. Dashed pins are hidden from every player.
+          <% else %>
+            Click a pin to read what you've found here.
+          <% end %>
+        </p>
+      </div>
+
+      <% if @scene.description.present? %>
+        <div class="card">
+          <p class="handout mb-0"><%= @scene.description %></p>
+        </div>
+      <% end %>
+
+      <% if @seat.keeper? %>
+        <div class="card">
+          <details data-scene-map-target="newForm">
+            <summary class="cursor-pointer muted">New clue</summary>
+            <div class="mt-4">
+              <%= render "clues/form", clue: Clue.new, url: scene_clues_path(@scene), map_targets: true %>
+            </div>
+          </details>
+        </div>
+      <% end %>
+    </section>
+
+    <aside class="flex flex-col gap-6">
+      <%= render "scenes/selected_clue", scene: @scene, clues: @clues, seat: @seat, investigators: @investigators %>
+
+      <%= render "shared/party", seats: @seats, seat: @seat %>
+
+      <%= render "shared/clue_panel", panel: @clue_panel, seat: @seat, campaign: @campaign, limit: 8 %>
+    </aside>
+  </div>
 </div>

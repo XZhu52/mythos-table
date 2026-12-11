@@ -1,0 +1,58 @@
+<%# locals: (scene:, clues:, seat:, investigators:) %>
+<div class="card selected-clue">
+  <div data-scene-map-target="empty">
+    <div class="eyebrow">Selected clue</div>
+    <p class="muted text-sm mb-0">
+      <% if clues.empty? %>
+        <%= seat.keeper? ? "No clues in this scene yet." : "You haven't found anything here yet." %>
+      <% else %>
+        Click a numbered pin on the map.
+      <% end %>
+    </p>
+  </div>
+
+  <% clues.each_with_index do |clue, index| %>
+    <div data-scene-map-target="detail" data-clue-id="<%= clue.id %>" hidden>
+      <div class="eyebrow">Clue <%= index + 1 %> · <%= scene.title %></div>
+      <h2><%= clue.title %></h2>
+
+      <% if (src = picture_src(clue.image_upload, clue.image_url)) %>
+        <%= link_to src, target: "_blank", rel: "noopener" do %>
+          <%= image_tag src, class: "clue-image", alt: clue.title %>
+        <% end %>
+      <% end %>
+
+      <% if clue.description.present? %>
+        <p class="handout"><%= clue.description %></p>
+      <% end %>
+
+      <% if seat.keeper? %>
+        <hr>
+        <%= form_with url: reveal_clue_path(clue), method: :patch do |form| %>
+          <div class="eyebrow">Who can see this</div>
+          <% if investigators.empty? %>
+            <p class="text-sm muted">No investigators have joined yet.</p>
+          <% else %>
+            <% investigators.each do |investigator| %>
+              <div class="form-check">
+                <%= check_box_tag "member_ids[]", investigator.id, clue.revealed_to?(investigator), id: "reveal_#{clue.id}_#{investigator.id}", class: "form-check-input" %>
+                <%= label_tag "reveal_#{clue.id}_#{investigator.id}", investigator.character_name, class: "form-check-label" %>
+              </div>
+            <% end %>
+
+            <div class="flex flex-wrap gap-2 mt-3">
+              <%= form.button "Save", name: "mode", value: "selected", class: "btn btn-sm btn-primary" %>
+              <%= form.button "Reveal to all", name: "mode", value: "all", class: "btn btn-sm btn-outline-secondary" %>
+              <%= form.button "Hide", name: "mode", value: "none", class: "btn btn-sm btn-outline-secondary" %>
+            </div>
+          <% end %>
+        <% end %>
+
+        <div class="flex gap-2 mt-4">
+          <%= link_to "Edit clue", edit_clue_path(clue), class: "btn btn-sm btn-outline-secondary" %>
+          <%= button_to "Delete", clue, method: :delete, class: "btn btn-sm btn-outline-danger", form: { onsubmit: "return confirm('Delete this clue?')" } %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

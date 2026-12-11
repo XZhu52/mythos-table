@@ -1,11 +1,27 @@
-<% content_for :title, "New member" %>
+<% content_for :title, "Join a campaign" %>
 
-<h1>New member</h1>
+<div class="container-half">
+  <div class="card">
+    <div class="text-center">
+      <div class="brand-mark text-2xl">✦</div>
+      <h1>Join a campaign</h1>
+      <p class="muted">Ask your Keeper for the invite code.</p>
+    </div>
 
-<%= render "form", member: @member %>
+    <%= form_with(model: @member, url: join_path) do |form| %>
+      <%= render "shared/errors", record: @member %>
 
-<br>
+      <div class="form-group">
+        <%= label_tag :invite_code %>
+        <%= text_field_tag :invite_code, params[:invite_code], class: "form-control mono uppercase tracking-widest", placeholder: "LANTERN", autocomplete: "off", required: true %>
+      </div>
 
-<div>
-  <%= link_to "Back to members", members_path %>
+      <div class="form-group">
+        <%= form.label :character_name, "Your investigator's name" %>
+        <%= form.text_field :character_name, class: "form-control", placeholder: "Harvey Walters", required: true %>
+      </div>
+
+      <%= form.submit "Take a seat", class: "btn btn-primary w-full" %>
+    <% end %>
+  </div>
 </div>

@@ -1,0 +1,24 @@
+<%# locals: (scene:, clues:, seat:) %>
+<div class="map<%= " editable" if seat.keeper? %>" data-scene-map-target="surface" data-action="click->scene-map#place">
+  <% if (map_src = picture_src(scene.map_upload, scene.map_url)) %>
+    <%= image_tag map_src, alt: "Map of #{scene.title}", draggable: false %>
+  <% else %>
+    <div class="map-placeholder">
+      <span><%= seat.keeper? ? "No map image yet. Upload one in Edit scene, or just click to place clues." : "No map for this scene." %></span>
+    </div>
+  <% end %>
+
+  <% clues.each_with_index do |clue, index| %>
+    <button type="button"
+      class="pin<%= " concealed" if seat.keeper? && clue.hidden_from_everyone? %>"
+      style="left: <%= clue.x_percent %>%; top: <%= clue.y_percent %>%"
+      title="<%= clue.title %>"
+      data-scene-map-target="pin"
+      data-clue-id="<%= clue.id %>"
+      data-action="click->scene-map#select"><%= index + 1 %></button>
+  <% end %>
+
+  <% if seat.keeper? %>
+    <span class="pin ghost" data-scene-map-target="ghost" hidden>+</span>
+  <% end %>
+</div>

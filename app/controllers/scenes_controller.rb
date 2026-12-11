@@ -1,5 +1,6 @@
 class ScenesController < ApplicationController
-  before_action :set_scene, only: %i[ show edit update destroy ]
+  before_action :set_scene, only: %i[ show edit update destroy make_current ]
+  before_action :set_campaign, only: %i[ new create ]
 
   # GET /scenes or /scenes.json
   def index
@@ -7,25 +8,41 @@ class ScenesController < ApplicationController
   end
 
   # GET /scenes/1 or /scenes/1.json
+  # The table: the map with clue pins, the selected clue, and who's here
   def show
+    @campaign = @scene.campaign
+    @seat = @campaign.seat_for(current_user)
+    @scenes = @campaign.scenes.in_order
+    @seats = @campaign.members.includes(:user, avatar_attachment: :blob).seating_order
+
+    @clues =
+      if @seat.keeper?
+        @scene.clues.includes({ clue_reveals: :member }, { image_upload_attachment: :blob }).order(:created_at)
+      else
+        @seat.revealed_clues.where(scene: @scene).includes(image_upload_attachment: :blob).order(:created_at)
+      end
+
+    @investigators = @campaign.investigators.order(:created_at)
+    @selected_clue_id = params[:clue].to_i
+    @clue_panel = @seat.clue_panel
   end
 
-  # GET /scenes/new
+  # GET /campaigns/1/scenes/new
   def new
-    @scene = Scene.new
+    @scene = @campaign.scenes.build
   end
 
   # GET /scenes/1/edit
   def edit
   end
 
-  # POST /scenes or /scenes.json
+  # POST /campaigns/1/scenes or /campaigns/1/scenes.json
   def create
-    @scene = Scene.new(scene_params)
+    @scene = @campaign.scenes.build(scene_params)
 
     respond_to do |format|
       if @scene.save
-        format.html { redirect_to @scene, notice: "Scene was successfully created." }
+        format.html { redirect_to @scene, notice: "Scene added. Click the map to place clues." }
         format.json { render :show, status: :created, location: @scene }
       else
         format.html { render :new, status: :unprocessable_content }
@@ -38,7 +55,7 @@ class ScenesController < ApplicationController
   def update
     respond_to do |format|
       if @scene.update(scene_params)
-        format.html { redirect_to @scene, notice: "Scene was successfully updated.", status: :see_other }
+        format.html { redirect_to @scene, notice: "Scene updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @scene }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -47,12 +64,21 @@ class ScenesController < ApplicationController
     end
   end
 
+  # PATCH /scenes/1/make_current
+  # The Keeper moves the whole table to this scene
+  def make_current
+    @scene.campaign.update!(current_scene: @scene)
+
+    redirect_back_or_to @scene, notice: "#{@scene.title} is now the current scene.", status: :see_other
+  end
+
   # DELETE /scenes/1 or /scenes/1.json
   def destroy
+    campaign = @scene.campaign
     @scene.destroy!
 
     respond_to do |format|
-      format.html { redirect_to scenes_path, notice: "Scene was successfully destroyed.", status: :see_other }
+      format.html { redirect_to campaign, notice: "Scene deleted.", status: :see_other }
       format.json { head :no_content }
     end
   end
@@ -63,8 +89,12 @@ class ScenesController < ApplicationController
       @scene = Scene.find(params.expect(:id))
     end
 
+    def set_campaign
+      @campaign = Campaign.find(params.expect(:campaign_id))
+    end
+
     # Only allow a list of trusted parameters through.
     def scene_params
-      params.expect(scene: [ :campaign_id, :title, :description, :map_url, :map_drawing ])
+      params.expect(scene: [ :title, :description, :map_url, :map_upload, :remove_map_upload ])
     end
 end

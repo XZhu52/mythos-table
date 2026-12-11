@@ -1,0 +1,41 @@
+<%# locals: (panel:, seat:, campaign:, limit: nil) %>
+<% items = limit ? panel.first(limit) : panel %>
+
+<div class="card clue-panel">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="mb-0"><%= seat.keeper? ? "All clues" : "Clues found" %></h2>
+    <span class="badge text-bg-secondary"><%= panel.size %></span>
+  </div>
+
+  <% if items.empty? %>
+    <div class="empty text-sm">
+      <%= seat.keeper? ? "No clues placed yet. Open a scene and click its map." : "Nothing yet. Keep investigating." %>
+    </div>
+  <% else %>
+    <ul class="list-group list-group-flush">
+      <% items.each do |item| %>
+        <% clue = seat.keeper? ? item : item.clue %>
+        <li class="list-group-item flex items-center gap-3">
+          <span class="clue-dot<%= " concealed" if seat.keeper? && clue.hidden_from_everyone? %>"></span>
+          <div class="min-w-0">
+            <%= link_to clue.title, scene_path(clue.scene, clue: clue) %>
+            <div class="text-sm faint">
+              <%= clue.scene.title %>
+              <% if seat.keeper? %>
+                · <%= clue.hidden_from_everyone? ? "hidden" : "seen by #{clue.clue_reveals.size}" %>
+              <% else %>
+                · found <%= time_ago_in_words(item.created_at) %> ago
+              <% end %>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if limit %>
+      <p class="text-sm mt-3 mb-0">
+        <%= link_to panel.size > limit ? "See all #{panel.size} clues →" : "Open the clue log →", clues_campaign_path(campaign) %>
+      </p>
+    <% end %>
+  <% end %>
+</div>

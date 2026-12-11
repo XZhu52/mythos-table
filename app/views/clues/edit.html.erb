@@ -1,12 +1,15 @@
-<% content_for :title, "Editing clue" %>
+<% content_for :title, "Edit #{@clue.title}" %>
 
-<h1>Editing clue</h1>
+<div class="breadcrumb">
+  <%= link_to "My campaigns", campaigns_path %> / <%= link_to @clue.campaign.title, @clue.campaign %> / <%= link_to @clue.scene.title, scene_path(@clue.scene, clue: @clue) %> / Edit clue
+</div>
 
-<%= render "form", clue: @clue %>
+<div class="container-half">
+  <div class="card">
+    <h1>Edit clue</h1>
+    <%= render "form", clue: @clue %>
 
-<br>
-
-<div>
-  <%= link_to "Show this clue", @clue %> |
-  <%= link_to "Back to clues", clues_path %>
+    <hr>
+    <%= button_to "Delete clue", @clue, method: :delete, class: "btn btn-outline-danger btn-sm", form: { onsubmit: "return confirm('Delete this clue?')" } %>
+  </div>
 </div>

@@ -10,7 +10,7 @@ class MembersController < ApplicationController
   def show
   end
 
-  # GET /members/new
+  # GET /join
   def new
     @member = Member.new
   end
@@ -19,13 +19,30 @@ class MembersController < ApplicationController
   def edit
   end
 
-  # POST /members or /members.json
+  # POST /join
   def create
     @member = Member.new(member_params)
+    @member.user = current_user
+    @member.role = :investigator
+    @member.campaign = Campaign.find_by(invite_code: params.fetch(:invite_code, "").strip.upcase)
+
+    if @member.campaign.nil?
+      @member.errors.add(:base, "No campaign has the invite code \"#{params[:invite_code].to_s.strip.upcase}\"")
+      render :new, status: :unprocessable_content
+      return
+    end
+
+    existing_seat = @member.campaign.seat_for(current_user)
+
+    if existing_seat.present?
+      redirect_to existing_seat.campaign, notice: "You're already in #{existing_seat.campaign.title}."
+      return
+    end
 
     respond_to do |format|
       if @member.save
-        format.html { redirect_to @member, notice: "Member was successfully created." }
+        Message.post_system(@member.campaign, "#{@member.character_name} joined the table.")
+        format.html { redirect_to @member.campaign, notice: "Welcome to #{@member.campaign.title}, #{@member.character_name}." }
         format.json { render :show, status: :created, location: @member }
       else
         format.html { render :new, status: :unprocessable_content }
@@ -35,10 +52,11 @@ class MembersController < ApplicationController
   end
 
   # PATCH/PUT /members/1 or /members/1.json
+  # A player edits their own character; the Keeper can edit any investigator (to lower HP or SAN in play)
   def update
     respond_to do |format|
       if @member.update(member_params)
-        format.html { redirect_to @member, notice: "Member was successfully updated.", status: :see_other }
+        format.html { redirect_back_or_to @member.campaign, notice: "#{@member.display_name} updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @member }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -48,11 +66,18 @@ class MembersController < ApplicationController
   end
 
   # DELETE /members/1 or /members/1.json
+  # A player leaves, or the Keeper removes a player
   def destroy
+    campaign = @member.campaign
     @member.destroy!
+    Message.post_system(campaign, "#{@member.character_name} left the table.")
 
     respond_to do |format|
-      format.html { redirect_to members_path, notice: "Member was successfully destroyed.", status: :see_other }
+      if @member.user == current_user
+        format.html { redirect_to campaigns_path, notice: "You left #{campaign.title}.", status: :see_other }
+      else
+        format.html { redirect_to campaign, notice: "#{@member.character_name} left the table.", status: :see_other }
+      end
       format.json { head :no_content }
     end
   end
@@ -64,7 +89,10 @@ class MembersController < ApplicationController
     end
 
     # Only allow a list of trusted parameters through.
+    # The Keeper's seat only changes its portrait; the name comes from the Keeper's account.
     def member_params
-      params.expect(member: [ :campaign_id, :user_id, :character_name, :role, :occupation, :age, :bio, :san, :hp, :hp_max, :mp, :luck, :str, :con, :siz, :dex, :app, :int, :pow, :edu ])
+      fields = [ :avatar, :remove_avatar ]
+      fields += [ :character_name ] + Member::SHEET_FIELDS unless @member&.keeper?
+      params.expect(member: fields)
     end
 end

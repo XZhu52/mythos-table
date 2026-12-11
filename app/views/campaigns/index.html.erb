@@ -1,16 +1,33 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, "My campaigns" %>
 
-<% content_for :title, "Campaigns" %>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+  <div>
+    <div class="eyebrow">Your table</div>
+    <h1 class="mb-0">My campaigns</h1>
+  </div>
 
-<h1>Campaigns</h1>
-
-<div id="campaigns">
-  <% @campaigns.each do |campaign| %>
-    <%= render campaign %>
-    <p>
-      <%= link_to "Show this campaign", campaign %>
-    </p>
-  <% end %>
+  <%= link_to "Join with an invite code", join_path, class: "btn btn-outline-secondary" %>
 </div>
 
-<%= link_to "New campaign", new_campaign_path %>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <section class="lg:col-span-2">
+    <% if @seats.empty? %>
+      <div class="empty">
+        <h3>No campaigns yet</h3>
+        <p>Start one as Keeper, or ask your Keeper for an invite code.</p>
+        <%= link_to "Join a campaign", join_path, class: "btn btn-primary" %>
+      </div>
+    <% else %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <%= render partial: "campaigns/campaign_card", collection: @seats, as: :seat %>
+      </div>
+    <% end %>
+  </section>
+
+  <aside class="card">
+    <h2>Start a new campaign</h2>
+    <p class="muted text-sm">You'll be the Keeper. An invite code for your players is created automatically.</p>
+
+    <%= render "form", campaign: @campaign %>
+  </aside>
+</div>

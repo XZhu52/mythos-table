@@ -1,0 +1,8 @@
+<p class="muted text-sm text-center mt-4 mb-0">
+  <% if controller_name != "sessions" %>
+    Already have an account? <%= link_to "Sign in", new_session_path(resource_name) %>
+  <% end %>
+  <% if devise_mapping.registerable? && controller_name != "registrations" %>
+    New here? <%= link_to "Create an account", new_registration_path(resource_name) %>
+  <% end %>
+</p>

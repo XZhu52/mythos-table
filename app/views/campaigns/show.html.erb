@@ -1,10 +1,91 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, @campaign.title %>
 
-<%= render @campaign %>
+<div class="breadcrumb">
+  <%= link_to "My campaigns", campaigns_path %> / <%= @campaign.title %>
+</div>
 
-<div>
-  <%= link_to "Edit this campaign", edit_campaign_path(@campaign) %> |
-  <%= link_to "Back to campaigns", campaigns_path %>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+  <div>
+    <div class="eyebrow">Campaign</div>
+    <h1 class="mb-2"><%= @campaign.title %></h1>
+    <div class="flex flex-wrap gap-2">
+      <span class="badge status-<%= @campaign.status %>"><%= @campaign.status.humanize %></span>
+      <span class="badge keeper">Keeper: <%= @campaign.keeper.display_name %></span>
+      <% if @seat.investigator? %>
+        <span class="badge text-bg-secondary">You play <%= @seat.character_name %></span>
+      <% end %>
+    </div>
+  </div>
 
-  <%= button_to "Destroy this campaign", @campaign, method: :delete %>
+  <div class="flex flex-wrap gap-2">
+    <% if @campaign.current_scene.present? %>
+      <%= link_to "Go to the table →", @campaign.current_scene, class: "btn btn-primary" %>
+    <% end %>
+    <% if @seat.keeper? %>
+      <%= link_to "Edit campaign", edit_campaign_path(@campaign), class: "btn btn-outline-secondary" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <section class="lg:col-span-2 flex flex-col gap-6">
+    <% if @campaign.description.present? %>
+      <div class="card">
+        <p class="handout mb-0"><%= @campaign.description %></p>
+      </div>
+    <% end %>
+
+    <div class="card">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="mb-0">Scenes</h2>
+        <% if @seat.keeper? %>
+          <%= link_to "Add a scene", new_campaign_scene_path(@campaign), class: "btn btn-sm btn-primary" %>
+        <% end %>
+      </div>
+
+      <% if @scenes.empty? %>
+        <div class="empty"><%= @seat.keeper? ? "Add your first scene." : "The Keeper hasn't added any scenes yet." %></div>
+      <% else %>
+        <ul class="list-group list-group-flush">
+          <% @scenes.each do |scene| %>
+            <li class="list-group-item flex items-center gap-3">
+              <%= link_to scene.title, scene %>
+              <% if scene.id == @campaign.current_scene_id %>
+                <span class="badge current">Current scene</span>
+              <% end %>
+              <span class="grow"></span>
+              <% if @seat.keeper? && scene.id != @campaign.current_scene_id %>
+                <%= button_to "Move the table here", make_current_scene_path(scene), method: :patch, class: "btn btn-sm btn-outline-secondary" %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  </section>
+
+  <aside class="flex flex-col gap-6">
+    <% if @seat.keeper? %>
+      <div class="card">
+        <h2>Invite players</h2>
+        <p class="muted text-sm">Players enter this code at <%= link_to "Join a campaign", join_path %>.</p>
+        <span class="invite-code"><%= @campaign.invite_code %></span>
+      </div>
+    <% end %>
+
+    <%= render "shared/party", seats: @seats, seat: @seat, show_remove: true %>
+
+    <%= render "shared/clue_panel", panel: @clue_panel, seat: @seat, campaign: @campaign, limit: 6 %>
+
+    <div class="card">
+      <div class="flex items-center gap-3">
+        <%= avatar_for(@seat, "lg") %>
+        <div class="grow">
+          <div class="eyebrow">Your seat</div>
+          <strong><%= @seat.display_name %></strong>
+        </div>
+        <%= link_to @seat.keeper? ? "Portrait" : "Character sheet", edit_member_path(@seat), class: "btn btn-sm btn-outline-secondary" %>
+      </div>
+    </div>
+  </aside>
 </div>

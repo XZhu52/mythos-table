@@ -1,0 +1,37 @@
+<% content_for :title, "Clue log · #{@campaign.title}" %>
+
+<div class="breadcrumb">
+  <%= link_to "My campaigns", campaigns_path %> / <%= link_to @campaign.title, @campaign %> / Clue log
+</div>
+
+<div class="mb-6">
+  <div class="eyebrow">Clue log</div>
+  <h1><%= @seat.keeper? ? "Every clue in #{@campaign.title}" : "What #{@seat.character_name} has found" %></h1>
+</div>
+
+<% if @clue_panel.empty? %>
+  <div class="empty">Nothing here yet.</div>
+<% else %>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <% @clue_panel.each do |item| %>
+      <% clue = @seat.keeper? ? item : item.clue %>
+      <article class="card clue-card">
+        <% if (src = picture_src(clue.image_upload, clue.image_url)) %>
+          <%= image_tag src, class: "clue-image", alt: clue.title %>
+        <% end %>
+        <div class="eyebrow"><%= clue.scene.title %></div>
+        <h3><%= link_to clue.title, scene_path(clue.scene, clue: clue) %></h3>
+        <% if clue.description.present? %>
+          <p class="handout"><%= clue.description %></p>
+        <% end %>
+        <div class="text-sm faint">
+          <% if @seat.keeper? %>
+            <%= clue.hidden_from_everyone? ? "Hidden from everyone" : "Seen by #{clue.clue_reveals.map { |reveal| reveal.member.character_name }.to_sentence}" %>
+          <% else %>
+            Found <%= time_ago_in_words(item.created_at) %> ago
+          <% end %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+<% end %>

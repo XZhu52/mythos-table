@@ -1,0 +1,27 @@
+<%# locals: (seats:, seat:, show_remove: false) %>
+<div class="card">
+  <h2>At the table</h2>
+
+  <ul class="list-group list-group-flush party">
+    <% seats.each do |a_seat| %>
+      <li class="list-group-item flex items-center gap-3">
+        <%= avatar_for(a_seat) %>
+        <span class="party-text grow">
+          <span class="party-name"><%= a_seat.display_name %></span>
+          <% if a_seat.keeper? %>
+            <span class="text-sm faint">Keeper</span>
+          <% else %>
+            <span class="text-sm faint"><%= [ a_seat.occupation.presence, "played by #{a_seat.user.display_name}" ].compact.join(" · ") %></span>
+            <% if a_seat.status_line.present? %>
+              <span class="chat-status<%= " wounded" if a_seat.wounded? %>"><%= a_seat.status_line %></span>
+            <% end %>
+          <% end %>
+        </span>
+
+        <% if show_remove && seat.keeper? && a_seat.investigator? %>
+          <%= button_to "Remove", a_seat, method: :delete, class: "btn btn-link btn-sm faint", form: { onsubmit: "return confirm('Remove #{j a_seat.character_name} from the table?')" } %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</div>
