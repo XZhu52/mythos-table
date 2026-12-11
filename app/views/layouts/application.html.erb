@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html data-theme="dark">
   <head>
-    <title><%= content_for(:title) || "Rails 8 Template" %></title>
+    <title><%= [ content_for(:title), "Mythos Table" ].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -17,12 +17,26 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+    <%= render "shared/cdn_assets" %>
+
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="appdev-styles">
+    <%= render "shared/navbar" %>
+
+    <main class="container">
+      <% if notice.present? %>
+        <%= render "shared/flash", message: notice, css_class: "success" %>
+      <% end %>
+
+      <% if alert.present? %>
+        <%= render "shared/flash", message: alert, css_class: "danger" %>
+      <% end %>
+
+      <%= yield %>
+    </main>
   </body>
 </html>
