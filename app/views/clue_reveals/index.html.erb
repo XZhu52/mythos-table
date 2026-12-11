@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Clue reveals" %>
+
+<h1>Clue reveals</h1>
+
+<div id="clue_reveals">
+  <% @clue_reveals.each do |clue_reveal| %>
+    <%= render clue_reveal %>
+    <p>
+      <%= link_to "Show this clue reveal", clue_reveal %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New clue reveal", new_clue_reveal_path %>

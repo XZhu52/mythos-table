@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_000333) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_000355) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,106 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_000333) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "campaigns", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "description"
+    t.string "status", default: "planning", null: false
+    t.string "invite_code", null: false
+    t.bigint "keeper_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "current_scene_id"
+    t.index ["current_scene_id"], name: "index_campaigns_on_current_scene_id"
+    t.index ["invite_code"], name: "index_campaigns_on_invite_code", unique: true
+    t.index ["keeper_id"], name: "index_campaigns_on_keeper_id"
+  end
+
+  create_table "clue_reveals", force: :cascade do |t|
+    t.bigint "clue_id", null: false
+    t.bigint "member_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clue_id", "member_id"], name: "index_clue_reveals_on_clue_id_and_member_id", unique: true
+    t.index ["clue_id"], name: "index_clue_reveals_on_clue_id"
+    t.index ["member_id"], name: "index_clue_reveals_on_member_id"
+  end
+
+  create_table "clues", force: :cascade do |t|
+    t.bigint "scene_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.string "image_url"
+    t.decimal "x_percent", precision: 5, scale: 2, default: "50.0", null: false
+    t.decimal "y_percent", precision: 5, scale: 2, default: "50.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["scene_id"], name: "index_clues_on_scene_id"
+  end
+
+  create_table "dice_rolls", force: :cascade do |t|
+    t.bigint "message_id", null: false
+    t.string "expression", null: false
+    t.string "skill_name"
+    t.integer "target_value"
+    t.integer "total", null: false
+    t.string "breakdown"
+    t.string "outcome"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["message_id"], name: "index_dice_rolls_on_message_id", unique: true
+  end
+
+  create_table "members", force: :cascade do |t|
+    t.bigint "campaign_id", null: false
+    t.bigint "user_id", null: false
+    t.string "character_name", null: false
+    t.string "role", default: "investigator", null: false
+    t.string "occupation"
+    t.integer "age"
+    t.text "bio"
+    t.integer "san"
+    t.integer "hp"
+    t.integer "hp_max"
+    t.integer "mp"
+    t.integer "luck"
+    t.integer "str"
+    t.integer "con"
+    t.integer "siz"
+    t.integer "dex"
+    t.integer "app"
+    t.integer "int"
+    t.integer "pow"
+    t.integer "edu"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["campaign_id", "user_id"], name: "index_members_on_campaign_id_and_user_id", unique: true
+    t.index ["campaign_id"], name: "index_members_on_campaign_id"
+    t.index ["user_id"], name: "index_members_on_user_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.bigint "campaign_id", null: false
+    t.bigint "member_id"
+    t.text "body", null: false
+    t.string "kind", default: "speech", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["campaign_id", "created_at"], name: "index_messages_on_campaign_id_and_created_at"
+    t.index ["campaign_id"], name: "index_messages_on_campaign_id"
+    t.index ["member_id"], name: "index_messages_on_member_id"
+  end
+
+  create_table "scenes", force: :cascade do |t|
+    t.bigint "campaign_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.string "map_url"
+    t.jsonb "map_drawing"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["campaign_id"], name: "index_scenes_on_campaign_id"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -184,6 +284,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_000333) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "tokens", force: :cascade do |t|
+    t.bigint "scene_id", null: false
+    t.bigint "member_id", null: false
+    t.decimal "x_percent", precision: 5, scale: 2, null: false
+    t.decimal "y_percent", precision: 5, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["member_id"], name: "index_tokens_on_member_id"
+    t.index ["scene_id", "member_id"], name: "index_tokens_on_scene_id_and_member_id", unique: true
+    t.index ["scene_id"], name: "index_tokens_on_scene_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -199,10 +311,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_000333) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "campaigns", "scenes", column: "current_scene_id", on_delete: :nullify
+  add_foreign_key "campaigns", "users", column: "keeper_id"
+  add_foreign_key "clue_reveals", "clues"
+  add_foreign_key "clue_reveals", "members"
+  add_foreign_key "clues", "scenes"
+  add_foreign_key "dice_rolls", "messages"
+  add_foreign_key "members", "campaigns"
+  add_foreign_key "members", "users"
+  add_foreign_key "messages", "campaigns"
+  add_foreign_key "messages", "members", on_delete: :nullify
+  add_foreign_key "scenes", "campaigns"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "tokens", "members"
+  add_foreign_key "tokens", "scenes"
 end

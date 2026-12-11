@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @clue_reveal %>
+
+<div>
+  <%= link_to "Edit this clue reveal", edit_clue_reveal_path(@clue_reveal) %> |
+  <%= link_to "Back to clue reveals", clue_reveals_path %>
+
+  <%= button_to "Destroy this clue reveal", @clue_reveal, method: :delete %>
+</div>

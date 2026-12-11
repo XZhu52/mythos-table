@@ -1,0 +1,117 @@
+<%= form_with(model: member) do |form| %>
+  <% if member.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(member.errors.count, "error") %> prohibited this member from being saved:</h2>
+
+      <ul>
+        <% member.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :campaign_id, style: "display: block" %>
+    <%= form.text_field :campaign_id %>
+  </div>
+
+  <div>
+    <%= form.label :user_id, style: "display: block" %>
+    <%= form.text_field :user_id %>
+  </div>
+
+  <div>
+    <%= form.label :character_name, style: "display: block" %>
+    <%= form.text_field :character_name %>
+  </div>
+
+  <div>
+    <%= form.label :role, style: "display: block" %>
+    <%= form.text_field :role %>
+  </div>
+
+  <div>
+    <%= form.label :occupation, style: "display: block" %>
+    <%= form.text_field :occupation %>
+  </div>
+
+  <div>
+    <%= form.label :age, style: "display: block" %>
+    <%= form.number_field :age %>
+  </div>
+
+  <div>
+    <%= form.label :bio, style: "display: block" %>
+    <%= form.textarea :bio %>
+  </div>
+
+  <div>
+    <%= form.label :san, style: "display: block" %>
+    <%= form.number_field :san %>
+  </div>
+
+  <div>
+    <%= form.label :hp, style: "display: block" %>
+    <%= form.number_field :hp %>
+  </div>
+
+  <div>
+    <%= form.label :hp_max, style: "display: block" %>
+    <%= form.number_field :hp_max %>
+  </div>
+
+  <div>
+    <%= form.label :mp, style: "display: block" %>
+    <%= form.number_field :mp %>
+  </div>
+
+  <div>
+    <%= form.label :luck, style: "display: block" %>
+    <%= form.number_field :luck %>
+  </div>
+
+  <div>
+    <%= form.label :str, style: "display: block" %>
+    <%= form.number_field :str %>
+  </div>
+
+  <div>
+    <%= form.label :con, style: "display: block" %>
+    <%= form.number_field :con %>
+  </div>
+
+  <div>
+    <%= form.label :siz, style: "display: block" %>
+    <%= form.number_field :siz %>
+  </div>
+
+  <div>
+    <%= form.label :dex, style: "display: block" %>
+    <%= form.number_field :dex %>
+  </div>
+
+  <div>
+    <%= form.label :app, style: "display: block" %>
+    <%= form.number_field :app %>
+  </div>
+
+  <div>
+    <%= form.label :int, style: "display: block" %>
+    <%= form.number_field :int %>
+  </div>
+
+  <div>
+    <%= form.label :pow, style: "display: block" %>
+    <%= form.number_field :pow %>
+  </div>
+
+  <div>
+    <%= form.label :edu, style: "display: block" %>
+    <%= form.number_field :edu %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>
