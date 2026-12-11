@@ -22,4 +22,20 @@
 class ClueReveal < ApplicationRecord
   belongs_to :clue
   belongs_to :member
+
+  validates :clue_id, uniqueness: { scope: :member_id, message: "is already revealed to this member" }
+  validate :member_is_an_investigator_in_the_clues_campaign
+
+  private
+
+  # The Keeper already sees every clue, so reveals are only for investigators of this campaign
+  def member_is_an_investigator_in_the_clues_campaign
+    return if clue.nil? || member.nil?
+
+    if member.campaign_id != clue.scene.campaign_id
+      errors.add(:member, "must belong to the same campaign as the clue")
+    elsif !member.investigator?
+      errors.add(:member, "must be an investigator (the keeper already sees every clue)")
+    end
+  end
 end

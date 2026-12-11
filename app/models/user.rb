@@ -22,4 +22,13 @@ class User < ApplicationRecord
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
+
+  # Campaigns this user runs as Keeper
+  has_many :kept_campaigns, class_name: "Campaign", foreign_key: :keeper_id, inverse_of: :keeper, dependent: :destroy
+
+  # One seat per campaign this user plays in (the Keeper has a seat too)
+  has_many :members, dependent: :destroy
+  has_many :joined_campaigns, through: :members, source: :campaign
+
+  validates :display_name, presence: true, length: { maximum: 40 }
 end
