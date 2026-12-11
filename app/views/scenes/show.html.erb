@@ -19,7 +19,7 @@
     </div>
   </div>
 
-  <% if @seat.keeper? %>
+  <% if allowed_to?(:update?, @scene) %>
     <div class="flex flex-wrap gap-2">
       <%= link_to "Map editor", map_editor_scene_path(@scene), class: "btn btn-outline-secondary" %>
       <%= link_to "Edit scene", edit_scene_path(@scene), class: "btn btn-outline-secondary" %>
@@ -36,7 +36,7 @@
 <div id="table-follow" data-scene-id="<%= @scene.id %>" data-current-scene-id="<%= @campaign.current_scene_id %>" data-scene-url-template="<%= scene_path(":id") %>" hidden></div>
 
 <div data-controller="scene-map tokens"
-  data-scene-map-editable-value="<%= @seat.keeper? %>"
+  data-scene-map-editable-value="<%= allowed_to?(:update?, @scene) %>"
   data-scene-map-selected-value="<%= @selected_clue_id %>"
   data-tokens-create-url-value="<%= scene_tokens_path(@scene, format: :json) %>"
   data-tokens-destroy-url-value="<%= token_path(":id", format: :json) %>">
@@ -60,9 +60,9 @@
         </div>
       <% end %>
 
-      <% if @seat.keeper? %>
+      <% if allowed_to?(:update?, @scene) %>
         <div class="card">
-          <details data-scene-map-target="newForm">
+          <details data-scene-map-target="newForm" <%= "open" if @clues.empty? %>>
             <summary class="cursor-pointer muted">New clue</summary>
             <div class="mt-4">
               <%= render "clues/form", clue: Clue.new, url: scene_clues_path(@scene), map_targets: true %>

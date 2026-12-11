@@ -14,7 +14,7 @@
 
     <%= render "form", member: @member %>
 
-    <% if @member.investigator? && @member.user == current_user %>
+    <% if @member.user == current_user && allowed_to?(:destroy?, @member) %>
       <hr>
       <%= button_to "Leave campaign", @member, method: :delete, class: "btn btn-outline-danger btn-sm", form: { onsubmit: "return confirm('Leave this campaign? Your found clues will be lost.')" } %>
     <% end %>

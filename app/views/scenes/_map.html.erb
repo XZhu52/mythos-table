@@ -1,5 +1,5 @@
 <%# locals: (scene:, clues:, seat:, investigators:, tokens_by_member:) %>
-<div class="map<%= " editable" if seat.keeper? %>" data-scene-map-target="surface" data-tokens-target="surface" data-action="click->scene-map#place">
+<div class="map<%= " editable" if allowed_to?(:update?, scene) %>" data-scene-map-target="surface" data-tokens-target="surface" data-action="click->scene-map#place">
   <% if (map_src = picture_src(scene.map_upload, scene.map_url)) %>
     <%= image_tag map_src, alt: "Map of #{scene.title}", draggable: false %>
   <% else %>
@@ -18,13 +18,13 @@
       data-action="click->scene-map#select"><%= index + 1 %></button>
   <% end %>
 
-  <% if seat.keeper? %>
+  <% if allowed_to?(:update?, scene) %>
     <span class="pin ghost" data-scene-map-target="ghost" hidden>+</span>
   <% end %>
 
   <% investigators.each do |investigator| %>
     <% if tokens_by_member[investigator.id] %>
-      <%= render "shared/token", member: investigator, token: tokens_by_member[investigator.id], draggable: seat.keeper? || investigator == seat %>
+      <%= render "shared/token", member: investigator, token: tokens_by_member[investigator.id], draggable: allowed_to?(:create?, Token.new(scene: scene, member: investigator)) %>
     <% end %>
   <% end %>
 </div>
@@ -33,7 +33,7 @@
   <span class="text-sm faint token-tray-label">Off the map</span>
   <% investigators.each do |investigator| %>
     <% unless tokens_by_member[investigator.id] %>
-      <%= render "shared/token", member: investigator, token: nil, draggable: seat.keeper? || investigator == seat %>
+      <%= render "shared/token", member: investigator, token: nil, draggable: allowed_to?(:create?, Token.new(scene: scene, member: investigator)) %>
     <% end %>
   <% end %>
 </div>

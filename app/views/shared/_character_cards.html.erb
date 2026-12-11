@@ -42,7 +42,7 @@
         <% end %>
       <% end %>
 
-      <% if seat == viewer_seat || (viewer_seat.keeper? && seat.investigator?) %>
+      <% if allowed_to?(:edit?, seat) %>
         <%= link_to seat == viewer_seat ? (seat.keeper? ? "Change portrait" : "Edit your character") : "Edit as Keeper", edit_member_path(seat), class: "btn btn-sm btn-outline-secondary" %>
       <% end %>
     </div>
