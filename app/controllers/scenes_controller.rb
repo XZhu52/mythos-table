@@ -5,12 +5,7 @@ class ScenesController < ApplicationController
   before_action :set_scene, only: %i[ show edit update destroy make_current map_editor map_drawing ]
   before_action :set_campaign, only: %i[ new create ]
 
-  # GET /scenes or /scenes.json
-  def index
-    @scenes = Scene.all
-  end
-
-  # GET /scenes/1 or /scenes/1.json
+  # GET /scenes/1
   # The table: the map with clue pins, the selected clue, and who's here
   def show
     @campaign = @scene.campaign
@@ -41,30 +36,26 @@ class ScenesController < ApplicationController
   def edit
   end
 
-  # POST /campaigns/1/scenes or /campaigns/1/scenes.json
+  # POST /campaigns/1/scenes
   def create
     @scene = @campaign.scenes.build(scene_params)
 
     respond_to do |format|
       if @scene.save
         format.html { redirect_to @scene, notice: "Scene added. Click the map to place clues." }
-        format.json { render :show, status: :created, location: @scene }
       else
         format.html { render :new, status: :unprocessable_content }
-        format.json { render json: @scene.errors, status: :unprocessable_content }
       end
     end
   end
 
-  # PATCH/PUT /scenes/1 or /scenes/1.json
+  # PATCH/PUT /scenes/1
   def update
     respond_to do |format|
       if @scene.update(scene_params)
         format.html { redirect_to @scene, notice: "Scene updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @scene }
       else
         format.html { render :edit, status: :unprocessable_content }
-        format.json { render json: @scene.errors, status: :unprocessable_content }
       end
     end
   end
@@ -112,14 +103,13 @@ class ScenesController < ApplicationController
     end
   end
 
-  # DELETE /scenes/1 or /scenes/1.json
+  # DELETE /scenes/1
   def destroy
     campaign = @scene.campaign
     @scene.destroy!
 
     respond_to do |format|
       format.html { redirect_to campaign, notice: "Scene deleted.", status: :see_other }
-      format.json { head :no_content }
     end
   end
 

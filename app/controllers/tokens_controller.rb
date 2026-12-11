@@ -1,23 +1,5 @@
 class TokensController < ApplicationController
-  before_action :set_token, only: %i[ show edit update destroy ]
-
-  # GET /tokens or /tokens.json
-  def index
-    @tokens = Token.all
-  end
-
-  # GET /tokens/1 or /tokens/1.json
-  def show
-  end
-
-  # GET /tokens/new
-  def new
-    @token = Token.new
-  end
-
-  # GET /tokens/1/edit
-  def edit
-  end
+  before_action :set_token, only: %i[ destroy ]
 
   # POST /scenes/1/tokens.json
   # Place or move an investigator's token on a scene map (sent with fetch while dragging)
@@ -31,19 +13,6 @@ class TokensController < ApplicationController
         format.json { render json: { ok: true, id: @token.id }, status: :ok }
       else
         format.json { render json: { ok: false, error: @token.errors.full_messages.to_sentence }, status: :unprocessable_content }
-      end
-    end
-  end
-
-  # PATCH/PUT /tokens/1 or /tokens/1.json
-  def update
-    respond_to do |format|
-      if @token.update(token_params)
-        format.html { redirect_to @token, notice: "Token was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @token }
-      else
-        format.html { render :edit, status: :unprocessable_content }
-        format.json { render json: @token.errors, status: :unprocessable_content }
       end
     end
   end
