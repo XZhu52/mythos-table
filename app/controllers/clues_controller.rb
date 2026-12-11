@@ -3,11 +3,13 @@ class CluesController < ApplicationController
 
   # GET /clues/1/edit
   def edit
+    authorize! @clue
   end
 
   # POST /scenes/1/clues
   def create
     @scene = Scene.find(params.expect(:scene_id))
+    authorize! @scene, to: :update?
     @clue = @scene.clues.build(clue_params)
 
     respond_to do |format|
@@ -23,6 +25,7 @@ class CluesController < ApplicationController
 
   # PATCH/PUT /clues/1
   def update
+    authorize! @clue
     respond_to do |format|
       if @clue.update(clue_params)
         format.html { redirect_to scene_path(@clue.scene, clue: @clue), notice: "Clue updated.", status: :see_other }
@@ -38,6 +41,7 @@ class CluesController < ApplicationController
   #   mode=none      hidden from everyone
   #   mode=selected  the checked member_ids
   def reveal
+    authorize! @clue
     investigator_ids = @clue.campaign.investigators.ids
 
     wanted_ids =
@@ -54,6 +58,7 @@ class CluesController < ApplicationController
 
   # DELETE /clues/1
   def destroy
+    authorize! @clue
     scene = @clue.scene
     @clue.destroy!
 

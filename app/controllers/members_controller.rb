@@ -8,6 +8,7 @@ class MembersController < ApplicationController
 
   # GET /members/1/edit
   def edit
+    authorize! @member
   end
 
   # POST /join
@@ -43,6 +44,7 @@ class MembersController < ApplicationController
   # PATCH/PUT /members/1
   # A player edits their own character; the Keeper can edit any investigator (to lower HP or SAN in play)
   def update
+    authorize! @member
     respond_to do |format|
       if @member.update(member_params)
         format.html { redirect_back_or_to @member.campaign, notice: "#{@member.display_name} updated.", status: :see_other }
@@ -55,6 +57,7 @@ class MembersController < ApplicationController
   # DELETE /members/1
   # A player leaves, or the Keeper removes a player
   def destroy
+    authorize! @member
     campaign = @member.campaign
     @member.destroy!
     Message.post_system(campaign, "#{@member.character_name} left the table.")

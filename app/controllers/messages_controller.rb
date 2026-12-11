@@ -4,6 +4,7 @@ class MessagesController < ApplicationController
   # the new line reaches everyone's chat through the broadcast in Message.
   def create
     @campaign = Campaign.find(params.expect(:campaign_id))
+    authorize! @campaign, to: :show?
     seat = @campaign.seat_for(current_user)
     body = message_params.fetch(:body, "").strip
 

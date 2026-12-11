@@ -11,6 +11,7 @@ class CampaignsController < ApplicationController
 
   # GET /campaigns/1
   def show
+    authorize! @campaign
     @seats = @campaign.members.includes(:user, avatar_attachment: :blob).seating_order
     @scenes = @campaign.scenes.in_order
     @clue_panel = @seat.clue_panel
@@ -19,6 +20,7 @@ class CampaignsController < ApplicationController
 
   # GET /campaigns/1/clues
   def clues
+    authorize! @campaign
     @clue_panel = @seat.clue_panel
   end
 
@@ -29,6 +31,7 @@ class CampaignsController < ApplicationController
 
   # GET /campaigns/1/edit
   def edit
+    authorize! @campaign
     @scenes = @campaign.scenes.in_order
   end
 
@@ -49,6 +52,7 @@ class CampaignsController < ApplicationController
 
   # PATCH/PUT /campaigns/1
   def update
+    authorize! @campaign
     respond_to do |format|
       if @campaign.update(campaign_params)
         format.html { redirect_to @campaign, notice: "Campaign updated.", status: :see_other }
@@ -61,6 +65,7 @@ class CampaignsController < ApplicationController
 
   # DELETE /campaigns/1
   def destroy
+    authorize! @campaign
     @campaign.destroy!
 
     respond_to do |format|

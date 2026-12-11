@@ -7,6 +7,7 @@ class TokensController < ApplicationController
     @scene = Scene.find(params.expect(:scene_id))
     member = @scene.campaign.investigators.find(token_params[:member_id])
     @token = @scene.tokens.find_or_initialize_by(member: member)
+    authorize! @token
 
     respond_to do |format|
       if @token.update(token_params.slice(:x_percent, :y_percent))
@@ -20,6 +21,7 @@ class TokensController < ApplicationController
   # DELETE /tokens/1 or /tokens/1.json
   # Takes the token off the map, back to the tray
   def destroy
+    authorize! @token
     @token.destroy!
 
     respond_to do |format|

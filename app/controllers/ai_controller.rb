@@ -23,6 +23,7 @@ class AiController < ApplicationController
   # Suggested scene description and clues from pasted scenario text (nothing is saved)
   def clue_suggestions
     scene = Scene.find(params.expect(:scene_id))
+    authorize! scene, to: :update?
     suggestions = ClueAssistant.new(build_client).suggest(scene_title: scene.title, scenario_text: params.fetch(:scenario_text, ""))
 
     render json: { ok: true }.merge(suggestions)
