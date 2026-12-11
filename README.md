@@ -1,27 +1,67 @@
-# rails-8-industrial-template
+# Mythos Table
 
-For your Industrial AppDev-II Projects!
+An online table for Call of Cthulhu–style investigations. The Keeper prepares scenes with a map and hidden
+clues, then reveals each clue to the investigators who find it. Players join with an invite code and
+explore one shared, live map: clue pins, tokens, table talk, and dice rolls.
+
+This is the industrial rebuild of the capstone (the first build is
+[TRPG-tabletop](https://github.com/XZhu52/TRPG-tabletop)): scaffolds, Devise, helper methods and partials,
+Turbo broadcasts, ActionPolicy, and pull requests with CI.
+
+## Try it
+
+After `rake sample_data`, every account's password is `password`:
+
+| Account | Plays |
+|---|---|
+| `alice@example.com` | Keeper of *The Lantern Street Affair* |
+| `bob@example.com` | Harvey Walters (and Edith Marsh in *Fog over the Harbor*) |
+| `carol@example.com` | Rose Delacroix |
+| `dave@example.com` | Tom Brennan |
+| `erin@example.com` | Keeper of *Fog over the Harbor* |
+
+Open two browsers as Alice and Carol to watch reveals, chat, and tokens update live.
+
+## Features
+
+- **Campaigns and invite codes.** Whoever creates a campaign is its Keeper; players join with the code
+  and a character name.
+- **Scenes with maps.** Upload a map, link one, or draw one in the built-in map editor.
+- **Clues revealed per player.** The Keeper clicks the map to place a clue, then reveals it to everyone,
+  to chosen investigators, or to no one. Each player's clue log lists only what they have found.
+- **Live table.** Pages re-render with Turbo morphing when anything changes, so each person still sees
+  only their own clues. When the Keeper moves the table to another scene, players follow.
+- **Chat and dice.** `.r 3d6+2`, `.rc Spot Hidden 60`, `.rc DEX`, and `.sc 1/1d6` (which lowers the SAN
+  on your character sheet), rolled on the server.
+- **Character sheets** with derived HP, MP, and SAN, opened as cards from the party list and chat.
+- **Optional AI clue assistant** that turns pasted scenario text into suggested clues, using the Keeper's
+  own OpenAI, Claude, or Gemini key (kept only in the browser).
+
+## Setup
+
+Uploads go to Cloudinary. Put your keys in `.env` (or Codespaces secrets):
+
+```
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
+
+Without them, development stores uploads on local disk instead. Then:
+
+```
+bin/setup
+rake sample_data
+bin/dev
+```
+
+Run the tests with `bundle exec rspec`.
 
 ## Deploying
 
-The app is pre-configured for Render's free tier with an external Neon Postgres
-database; the walkthrough is the [Deploying a Rails App to Render](https://learn.firstdraft.com/lessons/215-rails-on-render)
-lesson, and the reasons behind each setting are in
-[Configuring Rails for Render's Free Tier](https://learn.firstdraft.com/lessons/875-configuring-rails-for-render-free-tier).
-
-Environment variables in production:
-
-| Key | Who sets it | What it does |
-|---|---|---|
-| `DATABASE_URL` | you, once, when Render creates the Blueprint | Your Neon **direct** connection string (no `-pooler` in the hostname) |
-| `SECRET_KEY_BASE` | Render generates it | Signs cookies and sessions; no `config/master.key` is needed |
-| `ROLLBAR_ACCESS_TOKEN` | you, optional | Turns on error reporting to [Rollbar](https://rollbar.com); without it Rollbar stays silent |
-| `WEB_CONCURRENCY`, `RAILS_MAX_THREADS`, `DB_POOL`, `SOLID_QUEUE_IN_PUMA` | `render.yaml` | The single-process, 512 MB memory profile (see `config/puma.rb`) |
-| `SOLID_QUEUE_POLL_INTERVAL`, `SOLID_QUEUE_DISPATCH_INTERVAL`, `SOLID_CABLE_POLL_INTERVAL` | optional | Seconds between database polls in production (default 5, 5, 1); lower them only if you can afford the bandwidth |
-| `SOLID_CACHE_MAX_SIZE_MB` | optional | Cache budget inside the shared database (default 64) |
-| `RACK_ATTACK_LIMIT` | optional | Requests allowed per IP per five minutes (default 300) |
-
-Add `healthCheckPath: /up` under the web service in `render.yaml` so Render waits for
-Rails to boot before sending visitors; the `/up` route is already in `config/routes.rb`.
+`render.yaml` deploys to Render's free tier with a Neon Postgres database (see
+[Deploying a Rails App to Render](https://learn.firstdraft.com/lessons/215-rails-on-render)). Render asks
+for `DATABASE_URL` (Neon's direct connection string) and the three Cloudinary values. With
+`SEED_DEMO_DATA=true`, the first boot loads the sample campaign.
 
 All files are covered by the MIT license, see [LICENSE.txt](LICENSE.txt).
