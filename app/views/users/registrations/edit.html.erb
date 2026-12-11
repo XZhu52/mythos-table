@@ -1,0 +1,46 @@
+<% content_for :title, "Account" %>
+
+<div class="container-half">
+  <div class="card">
+    <h1>Account</h1>
+
+    <%= form_with(model: resource, scope: resource_name, url: registration_path(resource_name), method: :put) do |form| %>
+      <%= render "users/shared/error_messages", resource: resource %>
+
+      <div class="form-group">
+        <%= form.label :display_name, "Your name" %>
+        <%= form.text_field :display_name, class: "form-control" %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :email %>
+        <%= form.email_field :email, class: "form-control", autocomplete: "email" %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :password, "New password" %>
+        <%= form.password_field :password, class: "form-control", autocomplete: "new-password" %>
+        <div class="form-text">Leave it blank to keep your current password.</div>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :password_confirmation, "Confirm new password" %>
+        <%= form.password_field :password_confirmation, class: "form-control", autocomplete: "new-password" %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :current_password %>
+        <%= form.password_field :current_password, class: "form-control #{"is-invalid" if resource.errors[:current_password].any?}", autocomplete: "current-password" %>
+        <div class="form-text">We need your current password to confirm your changes.</div>
+      </div>
+
+      <%= form.submit "Save", class: "btn btn-primary" %>
+    <% end %>
+
+    <hr>
+
+    <h3>Delete account</h3>
+    <p class="muted text-sm">This deletes every campaign you run as Keeper, and your seats at other tables.</p>
+    <%= button_to "Delete my account", registration_path(resource_name), method: :delete, class: "btn btn-outline-danger btn-sm", form: { onsubmit: "return confirm('Delete your account and every campaign you run?')" } %>
+  </div>
+</div>
