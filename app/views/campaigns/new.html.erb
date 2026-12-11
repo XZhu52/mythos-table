@@ -1,11 +1,10 @@
 <% content_for :title, "New campaign" %>
 
-<h1>New campaign</h1>
+<div class="container-half">
+  <div class="card">
+    <h1>Start a new campaign</h1>
+    <p class="muted text-sm">You'll be the Keeper. An invite code for your players is created automatically.</p>
 
-<%= render "form", campaign: @campaign %>
-
-<br>
-
-<div>
-  <%= link_to "Back to campaigns", campaigns_path %>
+    <%= render "form", campaign: @campaign %>
+  </div>
 </div>

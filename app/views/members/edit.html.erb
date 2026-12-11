@@ -1,12 +1,22 @@
-<% content_for :title, "Editing member" %>
+<% content_for :title, @member.display_name %>
 
-<h1>Editing member</h1>
+<div class="breadcrumb">
+  <%= link_to "My campaigns", campaigns_path %> / <%= link_to @member.campaign.title, @member.campaign %> / <%= @member.display_name %>
+</div>
 
-<%= render "form", member: @member %>
+<div class="container-two-thirds">
+  <div class="card">
+    <div class="eyebrow"><%= @member.keeper? ? "Keeper" : "Character sheet" %></div>
+    <h1><%= @member.display_name %></h1>
+    <% if @member.investigator? %>
+      <p class="muted text-sm">Played by <%= @member.user.display_name %>. Your portrait appears at the table, in chat, and on your token.</p>
+    <% end %>
 
-<br>
+    <%= render "form", member: @member %>
 
-<div>
-  <%= link_to "Show this member", @member %> |
-  <%= link_to "Back to members", members_path %>
+    <% if @member.investigator? && @member.user == current_user %>
+      <hr>
+      <%= button_to "Leave campaign", @member, method: :delete, class: "btn btn-outline-danger btn-sm", form: { onsubmit: "return confirm('Leave this campaign? Your found clues will be lost.')" } %>
+    <% end %>
+  </div>
 </div>

@@ -1,47 +1,52 @@
-<%= form_with(model: clue) do |form| %>
-  <% if clue.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(clue.errors.count, "error") %> prohibited this clue from being saved:</h2>
+<%# locals: (clue:, url: nil, map_targets: false) %>
+<%= form_with(model: clue, url: url || clue) do |form| %>
+  <%= render "shared/errors", record: clue %>
 
-      <ul>
-        <% clue.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
+  <div class="form-group">
+    <%= form.label :title %>
+    <%= form.text_field :title, class: "form-control", placeholder: "Torn train ticket", required: true, data: ({ scene_map_target: "newTitle" } if map_targets) %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :description, "What the investigators learn" %>
+    <%= form.textarea :description, class: "form-control", rows: 3 %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="form-group">
+      <%= form.label :image_upload, "Handout image (optional)" %>
+      <%= form.file_field :image_upload, class: "form-control", accept: ImageUpload::ALLOWED_TYPES.join(",") %>
+      <% if clue.image_upload.attached? %>
+        <div class="form-check mt-2">
+          <%= form.check_box :remove_image_upload, class: "form-check-input" %>
+          <%= form.label :remove_image_upload, "Remove uploaded image", class: "form-check-label" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :image_url, "…or image URL" %>
+      <%= form.url_field :image_url, class: "form-control", placeholder: "https://…" %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div class="form-group">
+      <%= form.label :x_percent, "X (% from left)" %>
+      <%= form.number_field :x_percent, class: "form-control", min: 0, max: 100, step: 0.1, data: ({ scene_map_target: "xField" } if map_targets) %>
+    </div>
+    <div class="form-group">
+      <%= form.label :y_percent, "Y (% from top)" %>
+      <%= form.number_field :y_percent, class: "form-control", min: 0, max: 100, step: 0.1, data: ({ scene_map_target: "yField" } if map_targets) %>
+    </div>
+  </div>
+
+  <% if clue.new_record? %>
+    <div class="form-check mb-4">
+      <%= check_box_tag :reveal_to_all, "1", false, class: "form-check-input" %>
+      <%= label_tag :reveal_to_all, "Reveal to every investigator right away", class: "form-check-label" %>
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :scene_id, style: "display: block" %>
-    <%= form.text_field :scene_id %>
-  </div>
-
-  <div>
-    <%= form.label :title, style: "display: block" %>
-    <%= form.text_field :title %>
-  </div>
-
-  <div>
-    <%= form.label :description, style: "display: block" %>
-    <%= form.textarea :description %>
-  </div>
-
-  <div>
-    <%= form.label :image_url, style: "display: block" %>
-    <%= form.text_field :image_url %>
-  </div>
-
-  <div>
-    <%= form.label :x_percent, style: "display: block" %>
-    <%= form.text_field :x_percent %>
-  </div>
-
-  <div>
-    <%= form.label :y_percent, style: "display: block" %>
-    <%= form.text_field :y_percent %>
-  </div>
-
-  <div>
-    <%= form.submit %>
-  </div>
+  <%= form.submit clue.persisted? ? "Save clue" : "Place clue", class: "btn btn-primary" %>
 <% end %>

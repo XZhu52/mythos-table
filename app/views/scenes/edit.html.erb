@@ -1,12 +1,15 @@
-<% content_for :title, "Editing scene" %>
+<% content_for :title, "Edit #{@scene.title}" %>
 
-<h1>Editing scene</h1>
+<div class="breadcrumb">
+  <%= link_to "My campaigns", campaigns_path %> / <%= link_to @scene.campaign.title, @scene.campaign %> / <%= link_to @scene.title, @scene %> / Edit
+</div>
 
-<%= render "form", scene: @scene %>
+<div class="container-half">
+  <div class="card">
+    <h1>Edit scene</h1>
+    <%= render "form", scene: @scene %>
 
-<br>
-
-<div>
-  <%= link_to "Show this scene", @scene %> |
-  <%= link_to "Back to scenes", scenes_path %>
+    <hr>
+    <%= button_to "Delete scene", @scene, method: :delete, class: "btn btn-outline-danger btn-sm", form: { onsubmit: "return confirm('Delete this scene and its clues?')" } %>
+  </div>
 </div>

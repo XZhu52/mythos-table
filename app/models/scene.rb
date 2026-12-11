@@ -25,8 +25,7 @@ class Scene < ApplicationRecord
   belongs_to :campaign
 
   # A map can be an uploaded file or a link (map_url). The upload wins if both exist.
-  has_one_attached :map_upload
-  validates_image_upload :map_upload
+  has_image_upload :map_upload
 
   has_many :clues, dependent: :destroy
   has_many :tokens, dependent: :destroy

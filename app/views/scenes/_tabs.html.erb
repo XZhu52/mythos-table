@@ -1,0 +1,8 @@
+<%# locals: (scenes:, scene:) %>
+<nav class="scene-tabs">
+  <% scenes.each do |a_scene| %>
+    <%= link_to a_scene, class: ("active" if a_scene == scene) do %>
+      <%= a_scene.title %><% if a_scene.current? %> <span class="here">●</span><% end %>
+    <% end %>
+  <% end %>
+</nav>
