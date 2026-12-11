@@ -1,14 +1,5 @@
 class MembersController < ApplicationController
-  before_action :set_member, only: %i[ show edit update destroy ]
-
-  # GET /members or /members.json
-  def index
-    @members = Member.all
-  end
-
-  # GET /members/1 or /members/1.json
-  def show
-  end
+  before_action :set_member, only: %i[ edit update destroy ]
 
   # GET /join
   def new
@@ -17,6 +8,7 @@ class MembersController < ApplicationController
 
   # GET /members/1/edit
   def edit
+    authorize! @member
   end
 
   # POST /join
@@ -43,31 +35,29 @@ class MembersController < ApplicationController
       if @member.save
         Message.post_system(@member.campaign, "#{@member.character_name} joined the table.")
         format.html { redirect_to @member.campaign, notice: "Welcome to #{@member.campaign.title}, #{@member.character_name}." }
-        format.json { render :show, status: :created, location: @member }
       else
         format.html { render :new, status: :unprocessable_content }
-        format.json { render json: @member.errors, status: :unprocessable_content }
       end
     end
   end
 
-  # PATCH/PUT /members/1 or /members/1.json
+  # PATCH/PUT /members/1
   # A player edits their own character; the Keeper can edit any investigator (to lower HP or SAN in play)
   def update
+    authorize! @member
     respond_to do |format|
       if @member.update(member_params)
         format.html { redirect_back_or_to @member.campaign, notice: "#{@member.display_name} updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @member }
       else
         format.html { render :edit, status: :unprocessable_content }
-        format.json { render json: @member.errors, status: :unprocessable_content }
       end
     end
   end
 
-  # DELETE /members/1 or /members/1.json
+  # DELETE /members/1
   # A player leaves, or the Keeper removes a player
   def destroy
+    authorize! @member
     campaign = @member.campaign
     @member.destroy!
     Message.post_system(campaign, "#{@member.character_name} left the table.")
@@ -78,7 +68,6 @@ class MembersController < ApplicationController
       else
         format.html { redirect_to campaign, notice: "#{@member.character_name} left the table.", status: :see_other }
       end
-      format.json { head :no_content }
     end
   end
 

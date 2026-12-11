@@ -26,7 +26,7 @@
         <p class="handout"><%= clue.description %></p>
       <% end %>
 
-      <% if seat.keeper? %>
+      <% if allowed_to?(:reveal?, clue) %>
         <hr>
         <%= form_with url: reveal_clue_path(clue), method: :patch do |form| %>
           <div class="eyebrow">Who can see this</div>

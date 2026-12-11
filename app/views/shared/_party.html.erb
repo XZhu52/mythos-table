@@ -20,7 +20,7 @@
           </span>
         </button>
 
-        <% if show_remove && seat.keeper? && a_seat.investigator? %>
+        <% if show_remove && a_seat != seat && allowed_to?(:destroy?, a_seat) %>
           <%= button_to "Remove", a_seat, method: :delete, class: "btn btn-link btn-sm faint", form: { onsubmit: "return confirm('Remove #{j a_seat.character_name} from the table?')" } %>
         <% end %>
       </li>

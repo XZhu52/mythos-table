@@ -5,14 +5,10 @@ class ScenesController < ApplicationController
   before_action :set_scene, only: %i[ show edit update destroy make_current map_editor map_drawing ]
   before_action :set_campaign, only: %i[ new create ]
 
-  # GET /scenes or /scenes.json
-  def index
-    @scenes = Scene.all
-  end
-
-  # GET /scenes/1 or /scenes/1.json
+  # GET /scenes/1
   # The table: the map with clue pins, the selected clue, and who's here
   def show
+    authorize! @scene
     @campaign = @scene.campaign
     @seat = @campaign.seat_for(current_user)
     @scenes = @campaign.scenes.in_order
@@ -34,37 +30,37 @@ class ScenesController < ApplicationController
 
   # GET /campaigns/1/scenes/new
   def new
+    authorize! @campaign, to: :update?
     @scene = @campaign.scenes.build
   end
 
   # GET /scenes/1/edit
   def edit
+    authorize! @scene
   end
 
-  # POST /campaigns/1/scenes or /campaigns/1/scenes.json
+  # POST /campaigns/1/scenes
   def create
+    authorize! @campaign, to: :update?
     @scene = @campaign.scenes.build(scene_params)
 
     respond_to do |format|
       if @scene.save
         format.html { redirect_to @scene, notice: "Scene added. Click the map to place clues." }
-        format.json { render :show, status: :created, location: @scene }
       else
         format.html { render :new, status: :unprocessable_content }
-        format.json { render json: @scene.errors, status: :unprocessable_content }
       end
     end
   end
 
-  # PATCH/PUT /scenes/1 or /scenes/1.json
+  # PATCH/PUT /scenes/1
   def update
+    authorize! @scene
     respond_to do |format|
       if @scene.update(scene_params)
         format.html { redirect_to @scene, notice: "Scene updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @scene }
       else
         format.html { render :edit, status: :unprocessable_content }
-        format.json { render json: @scene.errors, status: :unprocessable_content }
       end
     end
   end
@@ -72,6 +68,7 @@ class ScenesController < ApplicationController
   # PATCH /scenes/1/make_current
   # The Keeper moves the whole table to this scene
   def make_current
+    authorize! @scene
     @scene.campaign.update!(current_scene: @scene)
 
     redirect_back_or_to @scene, notice: "#{@scene.title} is now the current scene.", status: :see_other
@@ -80,12 +77,14 @@ class ScenesController < ApplicationController
   # GET /scenes/1/map_editor
   # The Keeper's in-browser map editor (draws on a 1200 x 800 canvas)
   def map_editor
+    authorize! @scene
   end
 
   # PATCH /scenes/1/map_drawing.json
   # The editor sends the drawing as JSON (so it can be edited again later)
   # and a PNG picture of it, which becomes the scene's map.
   def map_drawing
+    authorize! @scene
     raw = params.fetch(:drawing_json, "").to_s
     drawing = JSON.parse(raw) rescue nil
     picture = params[:map_png]
@@ -112,14 +111,14 @@ class ScenesController < ApplicationController
     end
   end
 
-  # DELETE /scenes/1 or /scenes/1.json
+  # DELETE /scenes/1
   def destroy
+    authorize! @scene
     campaign = @scene.campaign
     @scene.destroy!
 
     respond_to do |format|
       format.html { redirect_to campaign, notice: "Scene deleted.", status: :see_other }
-      format.json { head :no_content }
     end
   end
 

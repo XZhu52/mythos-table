@@ -22,7 +22,7 @@
     <% if @campaign.current_scene.present? %>
       <%= link_to "Go to the table →", @campaign.current_scene, class: "btn btn-primary" %>
     <% end %>
-    <% if @seat.keeper? %>
+    <% if allowed_to?(:edit?, @campaign) %>
       <%= link_to "Edit campaign", edit_campaign_path(@campaign), class: "btn btn-outline-secondary" %>
     <% end %>
   </div>
@@ -39,7 +39,7 @@
     <div class="card">
       <div class="flex items-center justify-between mb-3">
         <h2 class="mb-0">Scenes</h2>
-        <% if @seat.keeper? %>
+        <% if allowed_to?(:update?, @campaign) %>
           <%= link_to "Add a scene", new_campaign_scene_path(@campaign), class: "btn btn-sm btn-primary" %>
         <% end %>
       </div>
@@ -55,7 +55,7 @@
                 <span class="badge current">Current scene</span>
               <% end %>
               <span class="grow"></span>
-              <% if @seat.keeper? && scene.id != @campaign.current_scene_id %>
+              <% if allowed_to?(:make_current?, scene) && scene.id != @campaign.current_scene_id %>
                 <%= button_to "Move the table here", make_current_scene_path(scene), method: :patch, class: "btn btn-sm btn-outline-secondary" %>
               <% end %>
             </li>
@@ -68,7 +68,7 @@
   </section>
 
   <aside class="flex flex-col gap-6">
-    <% if @seat.keeper? %>
+    <% if allowed_to?(:update?, @campaign) %>
       <div class="card">
         <h2>Invite players</h2>
         <p class="muted text-sm">Players enter this code at <%= link_to "Join a campaign", join_path %>.</p>
@@ -87,7 +87,9 @@
           <div class="eyebrow">Your seat</div>
           <strong><%= @seat.display_name %></strong>
         </div>
-        <%= link_to @seat.keeper? ? "Portrait" : "Character sheet", edit_member_path(@seat), class: "btn btn-sm btn-outline-secondary" %>
+        <% if allowed_to?(:edit?, @seat) %>
+          <%= link_to @seat.keeper? ? "Portrait" : "Character sheet", edit_member_path(@seat), class: "btn btn-sm btn-outline-secondary" %>
+        <% end %>
       </div>
     </div>
   </aside>

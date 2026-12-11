@@ -19,8 +19,8 @@ Rails.application.routes.draw do
   get "join" => "members#new", as: :join
   post "join" => "members#create"
 
-  resources :members
-  resources :scenes do
+  resources :members, only: [ :edit, :update, :destroy ]
+  resources :scenes, only: [ :show, :edit, :update, :destroy ] do
     member do
       patch :make_current
       get :map_editor
@@ -31,14 +31,11 @@ Rails.application.routes.draw do
     resources :tokens, only: [ :create ]
   end
 
-  resources :clues do
+  resources :clues, only: [ :edit, :update, :destroy ] do
     patch :reveal, on: :member
   end
 
-  resources :clue_reveals
-  resources :tokens
-  resources :messages
-  resources :dice_rolls
+  resources :tokens, only: [ :destroy ]
 
   # AI clue assistant (bring your own API key)
   get "ai_settings" => "ai#settings", as: :ai_settings

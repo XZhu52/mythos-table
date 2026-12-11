@@ -2,15 +2,16 @@ class CampaignsController < ApplicationController
   before_action :set_campaign, only: %i[ show edit update destroy clues ]
   before_action :set_seat, only: %i[ show clues ]
 
-  # GET /campaigns or /campaigns.json
+  # GET /campaigns
   def index
     # Only campaigns I run or have joined (the Keeper has a seat too)
     @seats = current_user.members.includes(campaign: { current_scene: { map_upload_attachment: :blob } }).order(created_at: :desc)
     @campaign = Campaign.new
   end
 
-  # GET /campaigns/1 or /campaigns/1.json
+  # GET /campaigns/1
   def show
+    authorize! @campaign
     @seats = @campaign.members.includes(:user, avatar_attachment: :blob).seating_order
     @scenes = @campaign.scenes.in_order
     @clue_panel = @seat.clue_panel
@@ -19,6 +20,7 @@ class CampaignsController < ApplicationController
 
   # GET /campaigns/1/clues
   def clues
+    authorize! @campaign
     @clue_panel = @seat.clue_panel
   end
 
@@ -29,10 +31,11 @@ class CampaignsController < ApplicationController
 
   # GET /campaigns/1/edit
   def edit
+    authorize! @campaign
     @scenes = @campaign.scenes.in_order
   end
 
-  # POST /campaigns or /campaigns.json
+  # POST /campaigns
   def create
     @campaign = Campaign.new(campaign_params)
     # Whoever creates the campaign is its Keeper; the invite code is generated
@@ -41,35 +44,32 @@ class CampaignsController < ApplicationController
     respond_to do |format|
       if @campaign.save
         format.html { redirect_to @campaign, notice: "Campaign created. Share the invite code #{@campaign.invite_code} with your players." }
-        format.json { render :show, status: :created, location: @campaign }
       else
         format.html { render :new, status: :unprocessable_content }
-        format.json { render json: @campaign.errors, status: :unprocessable_content }
       end
     end
   end
 
-  # PATCH/PUT /campaigns/1 or /campaigns/1.json
+  # PATCH/PUT /campaigns/1
   def update
+    authorize! @campaign
     respond_to do |format|
       if @campaign.update(campaign_params)
         format.html { redirect_to @campaign, notice: "Campaign updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @campaign }
       else
         @scenes = @campaign.scenes.in_order
         format.html { render :edit, status: :unprocessable_content }
-        format.json { render json: @campaign.errors, status: :unprocessable_content }
       end
     end
   end
 
-  # DELETE /campaigns/1 or /campaigns/1.json
+  # DELETE /campaigns/1
   def destroy
+    authorize! @campaign
     @campaign.destroy!
 
     respond_to do |format|
       format.html { redirect_to campaigns_path, notice: "Campaign deleted.", status: :see_other }
-      format.json { head :no_content }
     end
   end
 
