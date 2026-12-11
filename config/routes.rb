@@ -12,6 +12,7 @@ Rails.application.routes.draw do
     get :clues, on: :member
 
     resources :scenes, only: [ :new, :create ]
+    resources :messages, only: [ :create ]
   end
 
   # Players join with the Keeper's invite code
@@ -20,9 +21,14 @@ Rails.application.routes.draw do
 
   resources :members
   resources :scenes do
-    patch :make_current, on: :member
+    member do
+      patch :make_current
+      get :map_editor
+      patch :map_drawing
+    end
 
     resources :clues, only: [ :create ]
+    resources :tokens, only: [ :create ]
   end
 
   resources :clues do

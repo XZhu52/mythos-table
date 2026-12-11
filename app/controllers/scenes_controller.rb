@@ -1,5 +1,8 @@
 class ScenesController < ApplicationController
-  before_action :set_scene, only: %i[ show edit update destroy make_current ]
+  MAX_DRAWING_BYTES = 500_000
+  MAX_SHAPES = 2_000
+
+  before_action :set_scene, only: %i[ show edit update destroy make_current map_editor map_drawing ]
   before_action :set_campaign, only: %i[ new create ]
 
   # GET /scenes or /scenes.json
@@ -25,6 +28,8 @@ class ScenesController < ApplicationController
     @investigators = @campaign.investigators.order(:created_at)
     @selected_clue_id = params[:clue].to_i
     @clue_panel = @seat.clue_panel
+    @messages = Message.chat_history(@campaign)
+    @tokens_by_member = @scene.tokens.index_by(&:member_id)
   end
 
   # GET /campaigns/1/scenes/new
@@ -70,6 +75,41 @@ class ScenesController < ApplicationController
     @scene.campaign.update!(current_scene: @scene)
 
     redirect_back_or_to @scene, notice: "#{@scene.title} is now the current scene.", status: :see_other
+  end
+
+  # GET /scenes/1/map_editor
+  # The Keeper's in-browser map editor (draws on a 1200 x 800 canvas)
+  def map_editor
+  end
+
+  # PATCH /scenes/1/map_drawing.json
+  # The editor sends the drawing as JSON (so it can be edited again later)
+  # and a PNG picture of it, which becomes the scene's map.
+  def map_drawing
+    raw = params.fetch(:drawing_json, "").to_s
+    drawing = JSON.parse(raw) rescue nil
+    picture = params[:map_png]
+
+    error =
+      if raw.bytesize > MAX_DRAWING_BYTES
+        "That drawing is too large to save."
+      elsif !drawing.is_a?(Hash) || !drawing["shapes"].is_a?(Array) || drawing["shapes"].size > MAX_SHAPES
+        "The drawing couldn't be read. Try saving again."
+      elsif picture.blank? || picture.content_type != "image/png"
+        "The map picture is missing."
+      end
+
+    if error.nil?
+      @scene.map_drawing = drawing
+      @scene.map_upload.attach(io: picture.tempfile, filename: "scene-#{@scene.id}-map.png", content_type: "image/png")
+      error = @scene.errors.full_messages.to_sentence unless @scene.save
+    end
+
+    if error
+      render json: { ok: false, error: error }, status: :unprocessable_content
+    else
+      render json: { ok: true, redirect_to: scene_path(@scene) }
+    end
   end
 
   # DELETE /scenes/1 or /scenes/1.json

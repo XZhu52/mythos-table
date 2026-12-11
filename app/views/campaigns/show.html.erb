@@ -1,4 +1,5 @@
 <% content_for :title, @campaign.title %>
+<%= turbo_stream_from @campaign %>
 
 <div class="breadcrumb">
   <%= link_to "My campaigns", campaigns_path %> / <%= @campaign.title %>
@@ -62,6 +63,8 @@
         </ul>
       <% end %>
     </div>
+
+    <%= render "shared/chat", campaign: @campaign, seat: @seat, messages: @messages %>
   </section>
 
   <aside class="flex flex-col gap-6">
@@ -89,3 +92,5 @@
     </div>
   </aside>
 </div>
+
+<%= render "shared/character_cards", seats: @seats, viewer_seat: @seat %>

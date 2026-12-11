@@ -1,0 +1,50 @@
+<%# locals: (seats:, viewer_seat:) %>
+<%# One <dialog> per seat; anything with data-open-character="<member id>" opens it (see character_cards.js) %>
+<% seats.each do |seat| %>
+  <dialog class="character-card" id="<%= dom_id(seat, :character) %>" aria-label="<%= seat.display_name %>">
+    <div class="card">
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close"></button>
+
+      <div class="character-head">
+        <%= avatar_for(seat, "xl") %>
+        <div>
+          <div class="eyebrow"><%= seat.keeper? ? "Keeper" : "Investigator" %></div>
+          <h2 class="mb-0"><%= seat.display_name %></h2>
+          <div class="muted text-sm">
+            <% if seat.keeper? %>
+              Runs this campaign
+            <% else %>
+              <%= [ seat.occupation.presence, (seat.age ? "age #{seat.age}" : nil) ].compact.join(" · ").presence || "No occupation yet" %>
+              · played by <%= seat.user.display_name %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <% if seat.investigator? %>
+        <div class="vitals">
+          <div class="vital"><span class="vital-label">SAN</span><span class="vital-value"><%= seat.san || "–" %></span></div>
+          <div class="vital<%= " wounded" if seat.wounded? %>"><span class="vital-label">HP</span><span class="vital-value"><%= seat.hp || "–" %><small>/<%= seat.hp_max || "–" %></small></span></div>
+          <div class="vital"><span class="vital-label">MP</span><span class="vital-value"><%= seat.mp || "–" %></span></div>
+          <div class="vital"><span class="vital-label">Luck</span><span class="vital-value"><%= seat.luck || "–" %></span></div>
+        </div>
+
+        <div class="characteristics">
+          <% Member::CHARACTERISTICS.each do |field, label| %>
+            <div class="stat"><span><%= label %></span><strong><%= seat.public_send(field) || "–" %></strong></div>
+          <% end %>
+        </div>
+
+        <% if seat.bio.present? %>
+          <p class="handout"><%= seat.bio %></p>
+        <% else %>
+          <p class="text-sm faint">No background written yet.</p>
+        <% end %>
+      <% end %>
+
+      <% if seat == viewer_seat || (viewer_seat.keeper? && seat.investigator?) %>
+        <%= link_to seat == viewer_seat ? (seat.keeper? ? "Change portrait" : "Edit your character") : "Edit as Keeper", edit_member_path(seat), class: "btn btn-sm btn-outline-secondary" %>
+      <% end %>
+    </div>
+  </dialog>
+<% end %>

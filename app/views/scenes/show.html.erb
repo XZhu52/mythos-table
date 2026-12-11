@@ -1,4 +1,5 @@
 <% content_for :title, "#{@scene.title} · #{@campaign.title}" %>
+<%= turbo_stream_from @campaign %>
 
 <div class="breadcrumb">
   <%= link_to "My campaigns", campaigns_path %> / <%= link_to @campaign.title, @campaign %> / <%= @scene.title %>
@@ -20,6 +21,7 @@
 
   <% if @seat.keeper? %>
     <div class="flex flex-wrap gap-2">
+      <%= link_to "Map editor", map_editor_scene_path(@scene), class: "btn btn-outline-secondary" %>
       <%= link_to "Edit scene", edit_scene_path(@scene), class: "btn btn-outline-secondary" %>
       <% unless @scene.current? %>
         <%= button_to "Move the table here", make_current_scene_path(@scene), method: :patch, class: "btn btn-primary" %>
@@ -30,19 +32,24 @@
 
 <%= render "scenes/tabs", scenes: @scenes, scene: @scene %>
 
-<div data-controller="scene-map"
+<%# When the Keeper moves the table, everyone looking at the old current scene follows (see live_table.js) %>
+<div id="table-follow" data-scene-id="<%= @scene.id %>" data-current-scene-id="<%= @campaign.current_scene_id %>" data-scene-url-template="<%= scene_path(":id") %>" hidden></div>
+
+<div data-controller="scene-map tokens"
   data-scene-map-editable-value="<%= @seat.keeper? %>"
-  data-scene-map-selected-value="<%= @selected_clue_id %>">
+  data-scene-map-selected-value="<%= @selected_clue_id %>"
+  data-tokens-create-url-value="<%= scene_tokens_path(@scene, format: :json) %>"
+  data-tokens-destroy-url-value="<%= token_path(":id", format: :json) %>">
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <section class="lg:col-span-2 flex flex-col gap-6">
       <div class="card map-card">
-        <%= render "scenes/map", scene: @scene, clues: @clues, seat: @seat %>
+        <%= render "scenes/map", scene: @scene, clues: @clues, seat: @seat, investigators: @investigators, tokens_by_member: @tokens_by_member %>
 
         <p class="text-sm faint map-hint">
           <% if @seat.keeper? %>
-            Click anywhere on the map to place a new clue. Dashed pins are hidden from every player.
+            Click anywhere on the map to place a new clue. Dashed pins are hidden from every player. Drag any investigator's token to move them.
           <% else %>
-            Click a pin to read what you've found here.
+            Click a pin to read what you've found here. Drag your token onto the map to show where you are.
           <% end %>
         </p>
       </div>
@@ -66,6 +73,8 @@
     </section>
 
     <aside class="flex flex-col gap-6">
+      <%= render "shared/chat", campaign: @campaign, seat: @seat, messages: @messages %>
+
       <%= render "scenes/selected_clue", scene: @scene, clues: @clues, seat: @seat, investigators: @investigators %>
 
       <%= render "shared/party", seats: @seats, seat: @seat %>
@@ -74,3 +83,5 @@
     </aside>
   </div>
 </div>
+
+<%= render "shared/character_cards", seats: @seats, viewer_seat: @seat %>

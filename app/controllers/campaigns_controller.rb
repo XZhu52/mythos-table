@@ -14,6 +14,7 @@ class CampaignsController < ApplicationController
     @seats = @campaign.members.includes(:user, avatar_attachment: :blob).seating_order
     @scenes = @campaign.scenes.in_order
     @clue_panel = @seat.clue_panel
+    @messages = Message.chat_history(@campaign)
   end
 
   # GET /campaigns/1/clues
