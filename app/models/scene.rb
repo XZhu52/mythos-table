@@ -30,6 +30,8 @@ class Scene < ApplicationRecord
   has_many :clues, dependent: :destroy
   has_many :tokens, dependent: :destroy
 
+  broadcasts_refreshes_to :campaign
+
   validates :title, presence: true, length: { maximum: 80 }
 
   scope :in_order, -> { order(:created_at) }

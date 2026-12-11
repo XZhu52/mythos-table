@@ -10,6 +10,15 @@
 
     <%= yield :head %>
 
+    <%# Live updates re-render the page in place, keeping the scroll position %>
+    <%= turbo_refresh_method_tag :morph %>
+    <%= turbo_refresh_scroll_tag :preserve %>
+
+    <% if user_signed_in? %>
+      <%# My own chat lines get a highlight; chat lines arrive by broadcast, so this can't be in the partial %>
+      <style>.chat-line[data-author-user-id="<%= current_user.id %>"] { border-color: rgba(214,165,72,0.35); background: rgba(214,165,72,0.05); }</style>
+    <% end %>
+
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 

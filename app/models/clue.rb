@@ -31,6 +31,8 @@ class Clue < ApplicationRecord
   has_many :clue_reveals, dependent: :destroy
   has_many :revealed_to_members, through: :clue_reveals, source: :member
 
+  broadcasts_refreshes_to ->(clue) { clue.scene.campaign }
+
   validates :title, presence: true, length: { maximum: 120 }
   validates :x_percent, :y_percent, presence: true, numericality: { in: 0..100 }
 

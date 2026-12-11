@@ -23,6 +23,8 @@ class ClueReveal < ApplicationRecord
   belongs_to :clue
   belongs_to :member
 
+  broadcasts_refreshes_to ->(reveal) { reveal.clue.scene.campaign }
+
   validates :clue_id, uniqueness: { scope: :member_id, message: "is already revealed to this member" }
   validate :member_is_an_investigator_in_the_clues_campaign
 

@@ -1,4 +1,5 @@
 <% content_for :title, "Clue log · #{@campaign.title}" %>
+<%= turbo_stream_from @campaign %>
 
 <div class="breadcrumb">
   <%= link_to "My campaigns", campaigns_path %> / <%= link_to @campaign.title, @campaign %> / Clue log

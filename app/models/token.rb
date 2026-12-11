@@ -25,6 +25,8 @@ class Token < ApplicationRecord
   belongs_to :scene
   belongs_to :member
 
+  broadcasts_refreshes_to ->(token) { token.scene.campaign }
+
   validates :x_percent, :y_percent, presence: true, numericality: { in: 0..100 }
   validates :member_id, uniqueness: { scope: :scene_id, message: "already has a token on this scene" }
   validate :member_is_an_investigator_in_the_scenes_campaign

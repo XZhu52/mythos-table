@@ -1,0 +1,25 @@
+<%# locals: (campaign:, seat:, messages:) %>
+<%= turbo_stream_from campaign, :chat %>
+
+<div class="card chat" data-controller="chat">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="mb-0">Table talk</h2>
+    <span class="text-sm faint"><%= seat.keeper? ? "You narrate as Keeper" : "as #{seat.character_name}" %></span>
+  </div>
+
+  <div class="chat-scroll" data-chat-target="scroll">
+    <div id="chat-messages" class="chat-messages">
+      <% if messages.empty? %>
+        <p class="text-sm faint chat-empty">No messages yet. Say hello, or roll with <code>.r 1d100</code>.</p>
+      <% end %>
+      <%= render partial: "messages/message", collection: messages %>
+    </div>
+  </div>
+
+  <%= form_with model: Message.new, url: campaign_messages_path(campaign), class: "chat-form", id: "chat-form", data: { action: "submit->chat#send", turbo_permanent: true } do |form| %>
+    <%= form.text_field :body, class: "form-control", placeholder: seat.keeper? ? "Describe what happens…" : "Say something, or .rc Spot Hidden 60", autocomplete: "off", maxlength: 2000, aria: { label: "Message" }, data: { chat_target: "input" } %>
+    <%= form.submit "Send", class: "btn btn-primary" %>
+  <% end %>
+  <p class="chat-error text-sm" data-chat-target="error" hidden></p>
+  <p class="chat-help text-sm faint"><code>.r 3d6+2</code> roll · <code>.rc Spot Hidden 60</code> or <code>.rc DEX</code> check · <code>.sc 1/1d6</code> Sanity (uses and lowers your sheet's SAN)</p>
+</div>
